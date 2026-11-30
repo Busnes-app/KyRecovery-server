@@ -150,7 +150,7 @@ jobs:
 
   # The required check and release-image.yml's REQUIRED name: green only if both legs passed.
   go:
-    needs: [go-tests, go-fuzz-wasm]
+    needs: [go-tests, go-fuzz-wasm, security, docker, browser]
     if: (always()) && github.event.pull_request.draft != true
     runs-on: ubuntu-latest
     timeout-minutes: 10
