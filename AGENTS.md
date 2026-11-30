@@ -95,6 +95,8 @@ Non-trivial logic must include one runnable check (unit test or minimal self-che
 - Update nearest owning AGENTS.md when behavior, responsibilities, or verification changes.
 ## Verification
 
+- Merge gate `go` requires every application CI job in `.github/workflows/ci.yml` to succeed on pull requests and merge-queue candidates.
+
 - CI's `go-fuzz-wasm` job runs `node scripts/test-overview.mjs`: actual dashboard IDs, strict audit-evidence labels, capsule counts, failed responses and recovery, and every Overview evidence state. It evaluates the shipped script with a minimal DOM stub, not a browser. The overview must distinguish stored capsule counts, custodian directory size and audit append availability from a verified restore.
 - CI's `browser` job runs the real dashboard and WASM ceremony on desktop/phone Chromium against owned servers. `tests/browser/AGENTS.md` owns fixture isolation and coverage limits. Main publication and tag releases require this job; dependency installation and browser execution have separate budgets.
 
