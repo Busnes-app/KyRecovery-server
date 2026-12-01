@@ -39,8 +39,8 @@ curl -fsS http://127.0.0.1:8095/healthz
 ```
 
 Read the one-time generated `admin` password with
-`docker compose exec kyrecovery cat /app/data/initial-admin-password`; it is never logged.
-Sign in, change it, then delete the file. Alternatively set a generated
+`sudo cat data/initial-admin-password` (the image has no shell or `cat`); it is never logged.
+Sign in, change it, then delete the file (`sudo rm data/initial-admin-password`). Alternatively set a generated
 `KY_ADMIN_INITIAL_PASSWORD` in the protected `.env` before first start (no file is written).
 Open `http://localhost:8095` on the host for a trial; use HTTPS and the exact trusted-proxy
 setting for remote users. Follow the [README](README.md) for transport and account setup.
@@ -51,8 +51,8 @@ real k-of-n set, print/distribute it, import only the public key and close the t
 is one-shot; a later key replaces it only through [rotation](docs/CEREMONY.md#rotating-the-recovery-key), which re-pairs every product. Treat real cards as secrets, not screenshots
 for reports. Pair one product, deposit a capsule and verify its receipt/audit entry.
 
-`./data` persists the blind store, pairings and server keys. The entrypoint assigns it to
-UID 10001 before dropping privileges. Local capsule integrity and audit checks do not
+`./data` persists the blind store, pairings and server keys. The binary, started as root,
+assigns it to UID 10001 before dropping privileges. Local capsule integrity and audit checks do not
 prove an off-site replica or a restore with real cards. Follow
 [Recovery and security](docs/RECOVERY-AND-SECURITY.md) and the replication procedures in
 [Operations](docs/OPERATIONS.md), and record those checks separately.

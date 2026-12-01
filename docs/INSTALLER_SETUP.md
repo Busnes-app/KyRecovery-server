@@ -88,10 +88,11 @@ server configuration; offsite capsule replication is not a backup of these files
 - Point the issuer's directory webhook at
   `https://recovery.example.com/api/installer/directory`.
 
-Write each file as `kyrecovery`, then apply and check:
+Write each file as `kyrecovery` (uid 10001) into the bind-mounted `./data` on the host
+(the image has no shell), then apply and check:
 
 ```bash
-docker exec -i -u kyrecovery kyrecovery-server sh -c 'umask 077 && cat > /app/data/installer/setup.json' < setup.json
+sudo install -o 10001 -g 10001 -m 0600 setup.json data/installer/setup.json
 docker exec -u kyrecovery kyrecovery-server /app/kyrecovery apply-setup --file /app/data/installer/setup.json
 docker exec -u kyrecovery kyrecovery-server /app/kyrecovery apply-setup --file /app/data/installer/setup.json --check
 ```

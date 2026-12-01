@@ -82,8 +82,8 @@ ceremony and deployment guidance, not by the software.
 ## Secure design principles applied
 
 - **Least privilege.** Three ranked roles; an unrecognised IdP role claim becomes `viewer`. The
-  container runs as uid 10001 after the entrypoint's `chown`, and the binary stays root-owned
-  (`Dockerfile`, `docker-entrypoint.sh`).
+  container runs as uid 10001 after the binary's own `chown` and privilege drop, and the binary
+  stays root-owned in a distroless image with no shell (`Dockerfile`, `cmd/kyrecovery/main.go`).
 - **Fail-safe defaults.** A route missing from `apiPolicy` requires `admin`. The port is published
   on `127.0.0.1` only. Forwarded headers are trusted only from `KYRECOVERY_TRUSTED_PROXIES`, and
   `/0` is refused. A poisoned audit ledger refuses deposits with `503` until repaired.
