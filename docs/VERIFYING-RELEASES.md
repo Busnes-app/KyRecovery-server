@@ -78,7 +78,7 @@ sha256sum kyrecovery-from-source kyrecovery-from-image
 The two hashes must match. Build `cmd/kyrecovery/main.go` exactly as written: the Dockerfile
 names the file, not the package, and `./cmd/kyrecovery` gives a different (equally repeatable)
 binary. `GOARCH=amd64` matches the published image; `podman` works in place of `docker` for the
-last two commands. The image layers around the binary (Alpine, CA certificates, time zones) are
+last two commands. The image layers around the binary (distroless static: CA certificates, time zones) are
 not rebuilt bit for bit; the binary is what you are checking.
 
 ### The ceremony module inside the binary

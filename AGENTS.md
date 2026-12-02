@@ -20,7 +20,7 @@ KyRecovery Server is the self-hosted **blind store** for the Ky Suite (KySignOn,
 
 | Path | Holds |
 | :--- | :--- |
-| `cmd/kyrecovery` | The binary. `app.Run` dispatches `serve`, `audit`, `pair`, `help`. |
+| `cmd/kyrecovery` | The binary. `main.go` is the image's entrypoint (`dropRoot`); `app.Run` dispatches `serve`, `audit`, `pair`, `apply-setup`, `healthcheck`, `version`, `help`. |
 | `cmd/ceremony-wasm` | The `js/wasm` ceremony module. The only code in the repo that generates or splits a private key. It never links into the server binary. |
 | `internal/server` | Routes, `apiPolicy`, deposit, recovery-key import, verify sweep, limits, embedded dashboard and ceremony page under `static/`. |
 | `internal/auth` | Sessions, local admin, OIDC/PKCE, back-channel logout tokens, role ranking. |
@@ -123,6 +123,8 @@ scripts/build-wasm.sh
 go build -o kyrecovery cmd/kyrecovery/main.go
 ./kyrecovery help
 ```
+
+The runtime image is distroless static (`gcr.io/distroless/static-debian12`, digest-pinned): no shell, `wget`, `su-exec` or package manager, and the server runs no external program. It starts as `USER 0:0` with `ENTRYPOINT ["/app/kyrecovery"]`; `dropRoot` in `cmd/kyrecovery/main.go` (only as root and only when the executable is `/app/kyrecovery`) does what `docker-entrypoint.sh` did: `chown -Rh` `/app/data` to 10001:10001 without following symlinks (warn and continue on failure; skipped for `healthcheck`), then `Setgroups([])`, `Setgid`, `Setuid` to 10001 and refuses to run unless all ids are 10001. Every subcommand, `docker exec` included, runs as 10001; `--user`/`runAsNonRoot` starts skip it. The image keeps a `kyrecovery` (10001) passwd/group entry for `-u kyrecovery`. `HEALTHCHECK` and Compose checks run `/app/kyrecovery healthcheck [--port 8095]` (loopback `/healthz`, 200 only). The binary must stay in `main.go`: release builds compile that file alone. The `go-tests` job runs `TestBecomeAppAsRoot` under `sudo`; the other drop tests run unprivileged. Directories and passwd entries are made in a builder stage and copied with `COPY --chown`; the builder runs on `$BUILDPLATFORM` and cross-compiles for `$TARGETARCH`.
 
 The `go-tests` job's `release binary is repeatable` step builds `cmd/kyrecovery/main.go` the way the Dockerfile does (`build-wasm.sh`, `-trimpath`, from a `git archive` copy) in two directories and requires identical bytes. Keep the Dockerfile's builds and that step in step; `docs/VERIFYING-RELEASES.md` gives users the same command.
 

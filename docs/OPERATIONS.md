@@ -17,8 +17,9 @@ kyrecovery help
 `--sso-client-id`, `--sso-client-secret`, `--sso-redirect-url`,
 `--sso-admin-email`, `--cookie-secure`, `--restic-dir`.
 
-In the container, run the CLI as the runtime user so anything it writes under
-`/app/data` stays owned by `kyrecovery` (`docker exec` otherwise runs as root).
+In the container the CLI always runs as the runtime user, so anything it writes under
+`/app/data` stays owned by `kyrecovery`: started as root (plain `docker exec`), it drops to
+uid 10001 first. `-u kyrecovery` still works.
 `audit` and `pair` default `--data-dir` to `KYRECOVERY_DATA_DIR`, else `./data`;
 the image sets `/app/data`:
 

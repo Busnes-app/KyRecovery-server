@@ -111,6 +111,9 @@ jobs:
           cmp "$RUNNER_TEMP/a/kyrecovery" "$RUNNER_TEMP/elsewhere/b/kyrecovery"
       - run: go build ./...
       - run: go test -race -count=1 ./...
+      # The image starts as root and the binary drops to 10001; that test skips unless root.
+      - name: privilege drop as root
+        run: go test -c -o "$RUNNER_TEMP/kyrecovery.test" ./cmd/kyrecovery && sudo "$RUNNER_TEMP/kyrecovery.test" -test.run '^TestBecomeAppAsRoot$' -test.v
       - name: test supported strong-crypto profile
         env:
           GODEBUG: fips140=on

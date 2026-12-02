@@ -59,13 +59,15 @@ arrives from an untrusted peer.
 On first start without `KY_ADMIN_INITIAL_PASSWORD`, the generated `admin` password
 is written to `/app/data/initial-admin-password` (0600, owned by uid 10001); the
 log names only the file. Read it with
-`docker compose exec kyrecovery cat /app/data/initial-admin-password`, sign in,
-change the password, then delete the file. Neither password is ever logged. Run the
+`sudo cat data/initial-admin-password` on the host (the image has no shell or
+`cat`), sign in, change the password, then delete the file. Neither password is ever logged. Run the
 [ceremony](docs/CEREMONY.md#ceremony-creating-the-suite-recovery-keypair), then pair products.
 
-The entrypoint runs as root only to `chown` `./data` to uid 10001 on each start,
-then drops to that user, so `./data` ends up owned by uid 10001, not your host
-account.
+The image starts as root only so `/app/kyrecovery` can `chown` `./data` to uid
+10001 on each start; it then drops to that user before doing anything else, so
+`./data` ends up owned by uid 10001, not your host account. Started with `--user`
+(or `runAsNonRoot`), it skips both. The image is distroless: no shell, `wget` or
+package manager; `/app/kyrecovery healthcheck` is its health check.
 
 ## What it holds
 

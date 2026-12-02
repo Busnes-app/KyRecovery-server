@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **The image is distroless** (`gcr.io/distroless/static-debian12`, 33.8 MB from 44.3 MB). It
+  has no shell, `wget`, `su-exec` or `apk`: `docker exec … sh` and `docker compose exec
+  kyrecovery cat …` no longer work (read `data/initial-admin-password` on the host with
+  `sudo cat`). `docker-entrypoint.sh` is gone: `/app/kyrecovery` is the entrypoint and does its
+  job itself, so started as root it still `chown`s `/app/data` to 10001 and drops to
+  10001:10001 before anything runs, and with `--user` it goes straight to the app. A root
+  `docker exec` of the CLI now also runs as 10001. The image has a `HEALTHCHECK`
+  (`/app/kyrecovery healthcheck`, loopback `/healthz`). **Upgrade:** a Compose health check
+  that runs `wget` or `curl` against this image marks it unhealthy; change it to
+  `["CMD", "/app/kyrecovery", "healthcheck"]` together with the image, never before (an older
+  image refuses the unknown command). The uid:gid (10001), the `kyrecovery` user name, paths,
+  the `/app/data` volume, port 8095, environment and `CMD` (arguments reach the CLI as before) are
+  unchanged, and existing data opens as before.
+
 - Keep SQLite `v1.62.0` with its upstream-required libc `v1.80.1` and memory `v1.12.1`; defer independent updates of those runtime dependencies.
 
 - Prepare application version `0.6.2` (from `0.6.1`) for the compatible dependency refresh. Rebuild or install the updated application; this version bump requires no additional data, account, key or configuration migration.

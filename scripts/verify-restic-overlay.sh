@@ -109,13 +109,16 @@ port=$(compose port kyrecovery 8095 | sed 's/.*://')
 base="http://127.0.0.1:$port"
 for _ in $(seq 1 60); do curl -fs "$base/healthz" >/dev/null && break; sleep 1; done
 
-if compose exec -T kyrecovery ls /etc/rest-server >/dev/null 2>&1; then
+# The image has no shell or ls: look through KyRecovery's mounts, same paths and modes.
+mounts() { docker run --rm --volumes-from "$(compose ps -q kyrecovery)" "$@"; }
+mounts alpine test -d /app/restic/alice || fail "cannot inspect KyRecovery's mounts"
+if mounts alpine test -e /etc/rest-server; then
 	fail "KyRecovery can see the rest-server config directory"
 fi
-if compose exec -T kyrecovery sh -c 'ls -a /app/restic' | grep -q htpasswd; then
+if mounts alpine ls -a /app/restic | grep -q htpasswd; then
 	fail "htpasswd is inside the scanned directory"
 fi
-if compose exec -T -u 0 kyrecovery touch /app/restic/x 2>/dev/null; then
+if mounts -u 0 alpine touch /app/restic/x 2>/dev/null; then
 	fail "the restic mount is writable inside KyRecovery"
 fi
 

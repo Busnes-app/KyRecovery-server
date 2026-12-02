@@ -45,6 +45,11 @@ func Run(args []string) {
 		cmdAudit(args[2:])
 	case "pair":
 		cmdPair(args[2:])
+	case "healthcheck":
+		if err := healthcheck(args[2:]); err != nil {
+			fmt.Fprintln(os.Stderr, "unhealthy:", err)
+			os.Exit(1)
+		}
 	case "version", "--version":
 		fmt.Println(appversion.String())
 	case "help", "--help", "-h":
@@ -65,6 +70,7 @@ Commands:
   serve           Start KyRecovery web dashboard and REST API daemon
   audit           Inspect or verify cryptographic audit log chain
   pair            Manage paired product connectors and ephemeral 6-digit codes
+  healthcheck     Exit 0 only if serve on loopback answers /healthz with 200 (--port, default 8095)
   version         Print the KyRecovery version
 
 Run 'kyrecovery <command> --help' for details on each command.`)
