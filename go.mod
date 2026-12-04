@@ -5,7 +5,7 @@ go 1.27.0
 toolchain go1.27.4
 
 require (
-	github.com/Busnes-app/ky-primitives v0.12.0
+	github.com/Busnes-app/ky-primitives v0.13.1
 	github.com/Busnes-app/ky-primitives/offsite v0.3.0
 	github.com/aws/aws-sdk-go-v2 v1.48.0
 	github.com/cloudsoda/go-smb2 v0.0.0-20261105190815-95be04a983b8
@@ -33,7 +33,7 @@ require (
 	github.com/mattn/go-isatty v0.0.24 // indirect
 	github.com/ncruces/go-strftime v1.1.0 // indirect
 	github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec // indirect
-	golang.org/x/net v0.62.0 // indirect
+	golang.org/x/net v0.63.0 // indirect
 	golang.org/x/oauth2 v0.38.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
 	// Keep libc paired with the version required by modernc.org/sqlite.
