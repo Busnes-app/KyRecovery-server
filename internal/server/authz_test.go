@@ -16,6 +16,7 @@ import (
 // every role. A route added without a policy entry lands in the admin default and
 // will fail here rather than silently accepting a viewer.
 func TestRequiredRolePolicy(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		method, path string
 		want         string
@@ -100,6 +101,7 @@ func TestRequiredRolePolicy(t *testing.T) {
 
 // TestRoleRankOrdering proves an unknown role claim cannot satisfy any check.
 func TestRoleRankOrdering(t *testing.T) {
+	t.Parallel()
 	if auth.RoleRank("unknown") != 0 || auth.RoleRank("") != 0 {
 		t.Fatal("unrecognised roles must rank below viewer")
 	}
@@ -113,6 +115,7 @@ func TestRoleRankOrdering(t *testing.T) {
 }
 
 func TestBodyLimits(t *testing.T) {
+	t.Parallel()
 	for _, path := range []string{"/api/capsules", "/api/pairing/claim", "/api/custodians"} {
 		if bodyLimit(path) != maxAPIBodyBytes {
 			t.Fatalf("%s must use the small body limit", path)
@@ -128,6 +131,7 @@ func TestBodyLimits(t *testing.T) {
 // as 404: that tells an operator the capsule never existed when the store is actually
 // unable to answer.
 func TestCapsuleDetailDBErrorIsA500NotA404(t *testing.T) {
+	t.Parallel()
 	database, err := db.Open(":memory:")
 	if err != nil {
 		t.Fatal(err)
@@ -147,6 +151,7 @@ func TestCapsuleDetailDBErrorIsA500NotA404(t *testing.T) {
 }
 
 func TestValidCapsuleID(t *testing.T) {
+	t.Parallel()
 	// The shape a sealer mints, at the widest a service name may be.
 	honest := "cap-" + strings.Repeat("s", 64) + "-1788490198114479660"
 	if !validCapsuleID(honest) {
@@ -161,6 +166,7 @@ func TestValidCapsuleID(t *testing.T) {
 }
 
 func TestValidServiceName(t *testing.T) {
+	t.Parallel()
 	bad := []string{"", "../../etc/passwd", "a/b", "..", "svc name", "sv\\c", "x..y/../z", string(make([]byte, 65))}
 	for _, name := range bad {
 		if validServiceName(name) {

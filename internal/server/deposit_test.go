@@ -67,6 +67,7 @@ func deposit(srv *server.Server, token string, body []byte) *httptest.ResponseRe
 }
 
 func TestClaimIsRefusedUntilAKeyIsImported(t *testing.T) {
+	t.Parallel()
 	srv, cookie, _ := newAdminServer(t)
 	body, _ := json.Marshal(map[string]any{"ttl_minutes": 10, "service_name": "kynotes", "app_name": "kynotes"})
 	req := httptest.NewRequest(http.MethodPost, "/api/pairing/generate", bytes.NewReader(body))
@@ -94,6 +95,7 @@ func TestClaimIsRefusedUntilAKeyIsImported(t *testing.T) {
 }
 
 func TestClaimHandsOutThePinnedKey(t *testing.T) {
+	t.Parallel()
 	srv, cookie, database := newAdminServer(t)
 	k, _ := recoverykey.Generate()
 	importKey(t, srv, cookie, k.Public(), 3, 5)
@@ -111,6 +113,7 @@ func TestClaimHandsOutThePinnedKey(t *testing.T) {
 }
 
 func TestDepositAcceptsACapsuleSealedToThePinnedKey(t *testing.T) {
+	t.Parallel()
 	srv, cookie, database := newAdminServer(t)
 	k, _ := recoverykey.Generate()
 	importKey(t, srv, cookie, k.Public(), 3, 5)
@@ -161,6 +164,7 @@ func TestDepositAcceptsACapsuleSealedToThePinnedKey(t *testing.T) {
 }
 
 func TestDepositRefusals(t *testing.T) {
+	t.Parallel()
 	srv, cookie, _ := newAdminServer(t)
 	k, _ := recoverykey.Generate()
 	other, _ := recoverykey.Generate()
@@ -195,6 +199,7 @@ func TestDepositRefusals(t *testing.T) {
 // A product that retries a deposit while the first is still in flight must not be able to
 // destroy the capsule the first one stored. The database row is the mutex; the file follows.
 func TestConcurrentIdenticalDepositsStoreExactlyOneCapsule(t *testing.T) {
+	t.Parallel()
 	srv, cookie, database := newAdminServer(t)
 	k, _ := recoverykey.Generate()
 	importKey(t, srv, cookie, k.Public(), 3, 5)
@@ -262,6 +267,7 @@ func TestConcurrentIdenticalDepositsStoreExactlyOneCapsule(t *testing.T) {
 // insert and the rename in publishCapsule) whose file never made it to disk. A retry of the
 // same ID must not be told the deposit succeeded.
 func TestDepositRefusesACrashOrphanedRow(t *testing.T) {
+	t.Parallel()
 	srv, cookie, database := newAdminServer(t)
 	k, _ := recoverykey.Generate()
 	importKey(t, srv, cookie, k.Public(), 3, 5)
@@ -319,6 +325,7 @@ func seedRecoveryKey(t *testing.T, database *db.DB) recoverykey.PublicKey {
 // product would see a misleading 400 instead of finishing. The timeout here is far
 // shorter than a real one so the proof fits in a unit test.
 func TestSlowDepositOutlivesTheListenerReadTimeout(t *testing.T) {
+	t.Parallel()
 	srv, cookie, _ := newAdminServer(t)
 	k, _ := recoverykey.Generate()
 	importKey(t, srv, cookie, k.Public(), 3, 5)
@@ -361,6 +368,7 @@ func TestSlowDepositOutlivesTheListenerReadTimeout(t *testing.T) {
 // A 201 implies a chain entry. If the ledger will not take the event, the deposit is refused
 // and nothing of it remains: no row, no file.
 func TestDepositIsRefusedWhenItCannotBeRecorded(t *testing.T) {
+	t.Parallel()
 	srv, cookie, database := newAdminServer(t)
 	k, _ := recoverykey.Generate()
 	importKey(t, srv, cookie, k.Public(), 3, 5)
@@ -405,6 +413,7 @@ func TestDepositIsRefusedWhenItCannotBeRecorded(t *testing.T) {
 // not put there (or a case-variant of one it did, on a volume that folds case) is never
 // overwritten by a deposit.
 func TestDepositNeverOverwritesAnExistingFile(t *testing.T) {
+	t.Parallel()
 	srv, cookie, database := newAdminServer(t)
 	k, _ := recoverykey.Generate()
 	importKey(t, srv, cookie, k.Public(), 3, 5)
@@ -438,6 +447,7 @@ func TestDepositNeverOverwritesAnExistingFile(t *testing.T) {
 // A retry of a capsule the sweep already found corrupt is not "already stored": a 200
 // would tell the product its backup is safe while the store holds damaged bytes.
 func TestDuplicateOfACorruptCapsuleIsRefused(t *testing.T) {
+	t.Parallel()
 	srv, cookie, database := newAdminServer(t)
 	k, _ := recoverykey.Generate()
 	importKey(t, srv, cookie, k.Public(), 3, 5)

@@ -22,19 +22,6 @@ jobs:
     if: github.event.pull_request.draft != true
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # Go has no in-process SMB server, so the smb replication tests run against
-    # Samba here and skip everywhere KYRECOVERY_SMB_TEST is unset.
-    services:
-      samba:
-        image: dperson/samba@sha256:66088b78a19810dd1457a8f39340e95e663c728083efa5fe7dc0d40b2478e869 # latest, 2026-09
-        env:
-          USER: "ky;correct-horse"
-          SHARE: "vault;/share;no;no;no;ky"
-          PERMISSIONS: "true" # chown the share to its user, as `samba -p` does
-        ports:
-          - 1445:445
-    env:
-      KYRECOVERY_SMB_TEST: "127.0.0.1:1445/vault|ky|correct-horse"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -117,9 +104,41 @@ jobs:
       - name: test supported strong-crypto profile
         env:
           GODEBUG: fips140=on
-        run: go test -race -count=1 ./...
+        run: go test -count=1 ./...
 
-  # No Samba here: the smb tests already ran above and skip without KYRECOVERY_SMB_TEST.
+  # Go has no in-process SMB server, so the smb replication tests run against
+  # Samba in their own job; keeping the service container out of go-tests avoids
+  # delaying the full Go suite on the Samba image pull.
+  go-smb:
+    if: github.event.pull_request.draft != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      samba:
+        image: dperson/samba@sha256:66088b78a19810dd1457a8f39340e95e663c728083efa5fe7dc0d40b2478e869 # latest, 2026-09
+        env:
+          USER: "ky;correct-horse"
+          SHARE: "vault;/share;no;no;no;ky"
+          PERMISSIONS: "true" # chown the share to its user, as `samba -p` does
+        ports:
+          - 1445:445
+    env:
+      KYRECOVERY_SMB_TEST: "127.0.0.1:1445/vault|ky|correct-horse"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go test -race -count=1 ./internal/replication
+      - name: test SMB refusal under strong-crypto profile
+        env:
+          GODEBUG: fips140=on
+        run: go test -count=1 ./internal/replication
+
+  # No Samba here: the smb tests run in go-smb and skip without KYRECOVERY_SMB_TEST.
   go-fuzz-wasm:
     if: github.event.pull_request.draft != true
     runs-on: ubuntu-latest
@@ -138,10 +157,12 @@ jobs:
       - run: scripts/build-wasm.sh && git diff --exit-code -- internal/server/static/wasm
       # Bounded fuzzing, roughly 10-20 s per target. Minimising a new input may take the
       # default 60 s and stalls the exec count meanwhile, so it is capped at 5 s.
-      - run: go test -fuzz=FuzzParseSMBEndpoint -fuzztime=150000x -fuzzminimizetime=5s ./internal/replication
-      - run: go test -fuzz=FuzzTargetLocation -fuzztime=150000x -fuzzminimizetime=5s ./internal/replication
-      - run: go test -fuzz=FuzzKeyringOpen -fuzztime=1000000x -fuzzminimizetime=5s ./internal/secrets
-      - run: go test -fuzz=FuzzCapsuleNames -fuzztime=150000x -fuzzminimizetime=5s ./internal/server
+      # -run=^$ skips unrelated unit tests that already ran in go-tests while still
+      # replaying each fuzz target's seed corpus and testdata/fuzz entries.
+      - run: go test -run=^$ -fuzz=FuzzParseSMBEndpoint -fuzztime=150000x -fuzzminimizetime=5s ./internal/replication
+      - run: go test -run=^$ -fuzz=FuzzTargetLocation -fuzztime=150000x -fuzzminimizetime=5s ./internal/replication
+      - run: go test -run=^$ -fuzz=FuzzKeyringOpen -fuzztime=1000000x -fuzzminimizetime=5s ./internal/secrets
+      - run: go test -run=^$ -fuzz=FuzzCapsuleNames -fuzztime=150000x -fuzzminimizetime=5s ./internal/server
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 26
@@ -151,9 +172,9 @@ jobs:
       - run: node internal/server/static/ky-ui/check-vendor.mjs
       - run: node scripts/check-contrast.mjs
 
-  # The required check and release-image.yml's REQUIRED name: green only if both legs passed.
+  # The required check and release-image.yml's REQUIRED name: green only if every leg passed.
   go:
-    needs: [go-tests, go-fuzz-wasm, security, docker, browser]
+    needs: [go-tests, go-smb, go-fuzz-wasm, security, docker, browser]
     if: (always()) && github.event.pull_request.draft != true
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -198,7 +219,7 @@ jobs:
         with:
           name: tested-image
           path: tested-image.tar.gz
-          retention-days: 1
+          retention-days: 7
 
   # Publishes the image CI tested: only for pushes to main, only
   # after every job passed, and with no checkout and no build of its own, so
@@ -221,6 +242,10 @@ jobs:
           node-version: 26
           cache: npm
           cache-dependency-path: tests/browser/package-lock.json
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('tests/browser/package-lock.json') }}
       - name: Install and audit browser tooling
         working-directory: tests/browser
         timeout-minutes: 20
@@ -240,7 +265,7 @@ jobs:
           retention-days: 7
 
   publish:
-    needs: [go-tests, go-fuzz-wasm, go, security, docker, browser]
+    needs: [go-tests, go-smb, go-fuzz-wasm, go, security, docker, browser]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10

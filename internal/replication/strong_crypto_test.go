@@ -20,6 +20,7 @@ import (
 )
 
 func TestSFTPCompatibilityKeyAndAlgorithmFloors(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name                   string
 		bits                   int
@@ -31,6 +32,7 @@ func TestSFTPCompatibilityKeyAndAlgorithmFloors(t *testing.T) {
 		{name: "CBC cipher", cipher: "aes128-cbc"}, {name: "96-bit MAC", cipher: ssh.CipherAES128CTR, mac: ssh.InsecureHMACSHA196},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 			var signer ssh.Signer
 			var err error
 			if tc.bits != 0 || tc.host != "" {
@@ -86,6 +88,7 @@ func TestSFTPCompatibilityKeyAndAlgorithmFloors(t *testing.T) {
 }
 
 func TestSFTPCompatibilityRefusesUndersizedPrivateKeyBeforeDial(t *testing.T) {
+	t.Parallel()
 	for _, bits := range []int{1024, 2047} {
 		t.Run(fmt.Sprint(bits), func(t *testing.T) {
 			key, err := rsa.GenerateKey(rand.Reader, bits)
@@ -104,6 +107,7 @@ func TestSFTPCompatibilityRefusesUndersizedPrivateKeyBeforeDial(t *testing.T) {
 }
 
 func TestStrongProfileRefusesIncompatibleTargetsWithoutRewritingRecords(t *testing.T) {
+	t.Parallel()
 	if !fips140.Enabled() {
 		return
 	}
@@ -137,8 +141,10 @@ func TestStrongProfileRefusesIncompatibleTargetsWithoutRewritingRecords(t *testi
 }
 
 func TestSFTPCompatibilityCertificateCAFloor(t *testing.T) {
+	t.Parallel()
 	for _, bits := range []int{1024, 2047, 2048} {
 		t.Run(fmt.Sprint(bits), func(t *testing.T) {
+			t.Parallel()
 			caKey, err := rsa.GenerateKey(rand.Reader, bits)
 			if err != nil {
 				t.Fatal(err)
@@ -181,6 +187,7 @@ func TestSFTPCompatibilityCertificateCAFloor(t *testing.T) {
 }
 
 func TestSFTPCompatibilityRSASigningDoesNotFallBackToSHA1(t *testing.T) {
+	t.Parallel()
 	key, err := rsa.GenerateKey(rand.Reader, 2048)
 	if err != nil {
 		t.Fatal(err)

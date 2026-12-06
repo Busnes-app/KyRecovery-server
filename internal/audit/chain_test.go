@@ -8,6 +8,7 @@ import (
 )
 
 func TestLedgerVerifiesAndDetectsTruncation(t *testing.T) {
+	t.Parallel()
 	database, err := db.Open(":memory:")
 	if err != nil {
 		t.Fatal(err)
@@ -41,6 +42,7 @@ func TestLedgerVerifiesAndDetectsTruncation(t *testing.T) {
 // Verify walks the log while the server keeps recording. Reading the anchor and the
 // rows without the ledger lock made a healthy chain look one record too long.
 func TestVerifyIsSafeAlongsideConcurrentRecords(t *testing.T) {
+	t.Parallel()
 	database, err := db.Open(":memory:")
 	if err != nil {
 		t.Fatal(err)
@@ -73,6 +75,7 @@ func TestVerifyIsSafeAlongsideConcurrentRecords(t *testing.T) {
 // Removing the anchor is the one deletion the anchor cannot catch, so the log has to.
 // Events without an anchor must latch the ledger, not start a fresh chain over them.
 func TestEventsWithoutAnAnchorLatchTheLedger(t *testing.T) {
+	t.Parallel()
 	database, err := db.Open(":memory:")
 	if err != nil {
 		t.Fatal(err)

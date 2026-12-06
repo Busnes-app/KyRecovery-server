@@ -16,6 +16,7 @@ import (
 // from another origin, same-site included: SameSite=Lax still sends the session cookie
 // from a sibling subdomain. Routes with their own credential are left to it.
 func TestEveryCookieWriteRefusesCrossOrigin(t *testing.T) {
+	t.Parallel()
 	database, err := db.Open(":memory:")
 	if err != nil {
 		t.Fatal(err)

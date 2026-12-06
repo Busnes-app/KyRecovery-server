@@ -17,6 +17,7 @@ import (
 )
 
 func TestTargetLocations(t *testing.T) {
+	t.Parallel()
 	for _, prefix := range []string{"", "capsules/", "capsules", "/nested/vault/"} {
 		l, err := targetLocation(db.ReplicationTargetRecord{Type: "s3", Bucket: "vault", Prefix: prefix, AccessKey: "key", SecretKey: "secret"}, "cap-KySignOn-1")
 		if err != nil {
@@ -61,6 +62,7 @@ func TestTargetLocations(t *testing.T) {
 }
 
 func TestReplicaReceiptAndClose(t *testing.T) {
+	t.Parallel()
 	data := "sealed capsule"
 	rec := &db.CapsuleRecord{SizeBytes: int64(len(data)), Digest: fmt.Sprintf("%x", sha256.Sum256([]byte(data)))}
 	for _, s := range []string{data, "corrupt", data + "extra"} {
@@ -139,6 +141,7 @@ func TestS3AdapterRoundTripAndNoRedirect(t *testing.T) {
 }
 
 func TestLocalMissingAndSymlink(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	l, err := targetLocation(db.ReplicationTargetRecord{Type: "local", Endpoint: dir}, "cap-one")
 	if err != nil {
@@ -160,6 +163,7 @@ func TestLocalMissingAndSymlink(t *testing.T) {
 }
 
 func TestInterruptedLocalPutPreservesReplica(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	l, _ := targetLocation(db.ReplicationTargetRecord{Type: "local", Endpoint: dir}, "cap-one")
 	target, err := offsite.Parse(l.config)
@@ -187,6 +191,7 @@ type brokenReader struct{}
 func (brokenReader) Read([]byte) (int, error) { return 0, errors.New("interrupted fixture") }
 
 func TestLegacySMBLookup(t *testing.T) {
+	t.Parallel()
 	c := newLegacySMB(db.ReplicationTargetRecord{Endpoint: "127.0.0.1:1", Bucket: "vault"})
 	for _, name := range []string{"backup-123.kycap", "notes.kycap", "../cap-x.kycap", "cap-x:stream.kycap"} {
 		if _, err := c.get(t.Context(), name); !errors.Is(err, os.ErrNotExist) {

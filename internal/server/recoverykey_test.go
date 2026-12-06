@@ -9,38 +9,18 @@ import (
 	"testing"
 
 	"github.com/Busnes-app/ky-primitives/recoverykey"
-	"github.com/Busnes-app/kyrecovery-server/internal/audit"
 	"github.com/Busnes-app/kyrecovery-server/internal/auth"
 	"github.com/Busnes-app/kyrecovery-server/internal/db"
 	"github.com/Busnes-app/kyrecovery-server/internal/server"
 )
 
-// newAdminServer mirrors server_test.go's inline setup: in-memory DB, local admin login,
-// and the session cookie every admin request needs.
+// newAdminServer creates an isolated test server with an authenticated admin
+// session cookie, avoiding repeated Argon2id password hashing in tests that do
+// not exercise local login.
 func newAdminServer(t *testing.T) (*server.Server, *http.Cookie, *db.DB) {
 	t.Helper()
-	database, err := db.Open(":memory:")
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = database.Close() })
-	ledger := audit.NewLedger(database)
-	authMgr := auth.NewManager(auth.OIDCConfig{}, database)
-	adminPass, _, err := authMgr.EnsureAdminUser(t.Context(), "TestAdminPassword123!")
-	if err != nil {
-		t.Fatal(err)
-	}
-	srv, err := server.New(server.Config{Port: 8095, DataDir: t.TempDir()}, database, ledger)
-	if err != nil {
-		t.Fatal(err)
-	}
-	body, _ := json.Marshal(map[string]string{"username": "admin", "password": adminPass})
-	rec := httptest.NewRecorder()
-	srv.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/auth/login/local", bytes.NewReader(body)))
-	if rec.Code != http.StatusOK {
-		t.Fatalf("login: %d %s", rec.Code, rec.Body.String())
-	}
-	return srv, rec.Result().Cookies()[0], database
+	srv, database := newTestServer(t)
+	return srv, sessionCookie(t, database, auth.RoleAdmin), database
 }
 
 func importKey(t *testing.T, srv *server.Server, cookie *http.Cookie, pub recoverykey.PublicKey, k, n int) *httptest.ResponseRecorder {
@@ -56,6 +36,7 @@ func importKey(t *testing.T, srv *server.Server, cookie *http.Cookie, pub recove
 }
 
 func TestRecoveryKeyImportIsSingleShot(t *testing.T) {
+	t.Parallel()
 	srv, cookie, database := newAdminServer(t)
 	a, _ := recoverykey.Generate() // test-only: the private half never leaves this test
 	b, _ := recoverykey.Generate()
@@ -89,6 +70,7 @@ func TestRecoveryKeyImportIsSingleShot(t *testing.T) {
 }
 
 func TestRecoveryKeyImportRefusesBadInput(t *testing.T) {
+	t.Parallel()
 	srv, cookie, _ := newAdminServer(t)
 	a, _ := recoverykey.Generate()
 	short := a.Public().Bytes()[:100]

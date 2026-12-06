@@ -17,6 +17,7 @@ import (
 // trail is most of its evidence that a deposit happened. Deposits stop, and both the
 // verify endpoint and readiness say why.
 func TestPoisonedLedgerRefusesDepositsAndIsVisible(t *testing.T) {
+	t.Parallel()
 	srv, cookie, database := newAdminServer(t)
 	k, err := recoverykey.Generate()
 	if err != nil {
@@ -84,6 +85,7 @@ func ask(t *testing.T, srv *server.Server, cookie *http.Cookie, method, path str
 // cannot append it, the download does not happen: an unlogged copy of a capsule is exactly
 // what an operator would later need the log to rule out.
 func TestPoisonedLedgerRefusesDownloads(t *testing.T) {
+	t.Parallel()
 	srv, cookie, database := newAdminServer(t)
 	k, err := recoverykey.Generate()
 	if err != nil {
@@ -123,6 +125,7 @@ func TestPoisonedLedgerRefusesDownloads(t *testing.T) {
 }
 
 func TestFailedAuditVerifyWarnsUntilSuccessfulVerifyButAcceptsDeposits(t *testing.T) {
+	t.Parallel()
 	srv, cookie, database := newAdminServer(t)
 	k, _ := recoverykey.Generate()
 	importKey(t, srv, cookie, k.Public(), 3, 5)

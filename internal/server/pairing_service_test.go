@@ -11,6 +11,7 @@ import (
 )
 
 func TestClaimServiceMismatchIs409AndCodeCanBeRetried(t *testing.T) {
+	t.Parallel()
 	srv, cookie, _ := newAdminServer(t)
 	k, _ := recoverykey.Generate()
 	importKey(t, srv, cookie, k.Public(), 3, 5)

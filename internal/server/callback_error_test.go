@@ -14,6 +14,7 @@ import (
 // An authorization error from the IdP is reported as such, never as a failed token exchange,
 // and the IdP's free text is not reflected.
 func TestCallbackReportsProviderError(t *testing.T) {
+	t.Parallel()
 	database, err := db.Open(":memory:")
 	if err != nil {
 		t.Fatal(err)

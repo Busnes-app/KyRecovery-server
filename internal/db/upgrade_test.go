@@ -14,6 +14,7 @@ import (
 // can reach them. Upgrading must sign out those SSO sessions once, keep local password
 // sessions, and never repeat the delete on a later start.
 func TestUpgradeSignsOutSSOSessionsNoLogoutCanReach(t *testing.T) {
+	t.Parallel()
 	path := filepath.Join(t.TempDir(), "kyrecovery.db")
 	d, err := db.Open(path) // current schema, then rewound to the pre-sid store below
 	if err != nil {

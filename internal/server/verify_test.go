@@ -16,6 +16,7 @@ import (
 )
 
 func TestVerifyDetectsAFlippedByte(t *testing.T) {
+	t.Parallel()
 	srv, cookie, database := newAdminServer(t)
 	k, _ := recoverykey.Generate()
 	importKey(t, srv, cookie, k.Public(), 3, 5)
@@ -57,6 +58,7 @@ func TestVerifyDetectsAFlippedByte(t *testing.T) {
 // possible evidence of corruption: it must be flagged, not treated as an error the sweep
 // cannot make progress past.
 func TestVerifyOfAMissingFileFlagsCorrupt(t *testing.T) {
+	t.Parallel()
 	srv, cookie, database := newAdminServer(t)
 	k, _ := recoverykey.Generate()
 	importKey(t, srv, cookie, k.Public(), 3, 5)
@@ -111,6 +113,7 @@ func TestVerifyOfAMissingFileFlagsCorrupt(t *testing.T) {
 // unattended sweep: "who checked this just now" and "the nightly job found this" are
 // different questions.
 func TestVerifyRecordsTheCallerAsActor(t *testing.T) {
+	t.Parallel()
 	srv, cookie, database := newAdminServer(t)
 	k, _ := recoverykey.Generate()
 	importKey(t, srv, cookie, k.Public(), 3, 5)
@@ -150,6 +153,7 @@ func TestVerifyRecordsTheCallerAsActor(t *testing.T) {
 // bytes. A dropped mount or a lost permission must not be laundered into a "corrupt"
 // verdict across the whole store, so the row is left alone and the caller gets an error.
 func TestVerifyOfAnUnreadableFileDoesNotFlagCorrupt(t *testing.T) {
+	t.Parallel()
 	srv, cookie, database := newAdminServer(t)
 	k, _ := recoverykey.Generate()
 	importKey(t, srv, cookie, k.Public(), 3, 5)
@@ -188,6 +192,7 @@ func TestVerifyOfAnUnreadableFileDoesNotFlagCorrupt(t *testing.T) {
 // An SSO user without a verified email is recorded by subject, never by the display name
 // the identity provider lets them type, which could be the local admin's address.
 func TestActorIsNeverTheDisplayName(t *testing.T) {
+	t.Parallel()
 	srv, cookie, database := newAdminServer(t)
 	k, _ := recoverykey.Generate()
 	importKey(t, srv, cookie, k.Public(), 3, 5)
@@ -217,6 +222,7 @@ func TestActorIsNeverTheDisplayName(t *testing.T) {
 }
 
 func TestCapsuleVerifyRequiresProtectedOperatorPost(t *testing.T) {
+	t.Parallel()
 	srv, admin, database := newAdminServer(t)
 	k, _ := recoverykey.Generate()
 	importKey(t, srv, admin, k.Public(), 3, 5)

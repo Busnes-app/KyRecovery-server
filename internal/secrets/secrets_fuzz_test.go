@@ -46,7 +46,8 @@ func FuzzKeyringOpen(f *testing.F) {
 			}
 			return
 		}
-		if !secrets.IsSealed(sealed) || (len(s) >= 8 && strings.Contains(sealed, s)) {
+		body := strings.TrimPrefix(sealed, "enc:v1:")
+		if !secrets.IsSealed(sealed) || (len(s) >= 8 && strings.Contains(body, s)) {
 			t.Fatalf("Seal(%q) = %q is not an opaque envelope", s, sealed)
 		}
 		if got, err := k.Open(sealed); err != nil || got != s {

@@ -133,6 +133,7 @@ func reason(h healthBody) string {
 }
 
 func TestBackupStatusPlanAndHealth(t *testing.T) {
+	t.Parallel()
 	f := newBackupFixture(t)
 	f.srv.scanRestic(t.Context())
 
@@ -193,6 +194,7 @@ func TestBackupStatusPlanAndHealth(t *testing.T) {
 
 // A scan that cannot read the root must not empty the inventory or read as healthy.
 func TestFailedScanKeepsRowsAndDegrades(t *testing.T) {
+	t.Parallel()
 	f := newBackupFixture(t)
 	f.srv.scanRestic(t.Context())
 	if err := os.Rename(f.resticDir, f.resticDir+"-gone"); err != nil {
@@ -211,6 +213,7 @@ func TestFailedScanKeepsRowsAndDegrades(t *testing.T) {
 }
 
 func TestBackupAdminWrites(t *testing.T) {
+	t.Parallel()
 	f := newBackupFixture(t)
 	f.srv.scanRestic(t.Context())
 	admin := cookieFor(t, f.db, auth.RoleAdmin)
@@ -255,6 +258,7 @@ func TestBackupAdminWrites(t *testing.T) {
 
 // An admin change that cannot be audited is not made.
 func TestBackupAdminWriteFailsClosedOnAudit(t *testing.T) {
+	t.Parallel()
 	f := newBackupFixture(t)
 	f.srv.scanRestic(t.Context())
 	admin := cookieFor(t, f.db, auth.RoleAdmin)
@@ -281,6 +285,7 @@ func TestBackupAdminWriteFailsClosedOnAudit(t *testing.T) {
 
 // A product paired moments ago has had no chance to deposit; it must not page anyone yet.
 func TestFreshPairingDoesNotDegradeHealth(t *testing.T) {
+	t.Parallel()
 	database, err := db.Open(":memory:")
 	if err != nil {
 		t.Fatal(err)
@@ -329,6 +334,7 @@ func TestScanFailureLogsStructuredError(t *testing.T) {
 
 // Seconds that overflow a Duration must be refused, not wrapped into range.
 func TestExpectationRejectsOverflowingSeconds(t *testing.T) {
+	t.Parallel()
 	f := newBackupFixture(t)
 	admin := cookieFor(t, f.db, auth.RoleAdmin)
 	rr := call(t, f.srv, admin, http.MethodPost, "/api/backups/expectations",
@@ -343,6 +349,7 @@ func TestExpectationRejectsOverflowingSeconds(t *testing.T) {
 
 // A repository a successful scan no longer finds is reported, and its cached snapshots are not offered.
 func TestRestorePlanReportsMissingRepo(t *testing.T) {
+	t.Parallel()
 	f := newBackupFixture(t)
 	f.srv.scanRestic(t.Context())
 	if err := os.RemoveAll(filepath.Join(f.resticDir, "kynotes")); err != nil {
@@ -367,6 +374,7 @@ func TestRestorePlanReportsMissingRepo(t *testing.T) {
 
 // Clearing a revoked pairing keeps its capsules, and they stay restorable.
 func TestClearedPairingCapsuleStaysRestorable(t *testing.T) {
+	t.Parallel()
 	f := newBackupFixture(t)
 	ctx := t.Context()
 	if err := f.db.RevokePairedApp(ctx, "app-1"); err != nil {
@@ -393,6 +401,7 @@ func TestClearedPairingCapsuleStaysRestorable(t *testing.T) {
 // A restic directory that cannot be read from the first scan leaves no repository row to
 // flag; health still degrades.
 func TestScanFailureWithNoReposDegrades(t *testing.T) {
+	t.Parallel()
 	f := newBackupFixture(t)
 	srv := fixtureServer(t, f.db, filepath.Join(t.TempDir(), "absent"))
 	srv.scanRestic(t.Context())
@@ -404,6 +413,7 @@ func TestScanFailureWithNoReposDegrades(t *testing.T) {
 // Revoking a product drops it from the report, which lists what is still backed up, but
 // its capsules stay restorable, so the restore picker still offers the service.
 func TestRevokedServiceStaysRestorable(t *testing.T) {
+	t.Parallel()
 	f := newBackupFixture(t)
 	if err := f.db.RevokePairedApp(t.Context(), "app-1"); err != nil {
 		t.Fatal(err)
@@ -426,6 +436,7 @@ func TestRevokedServiceStaysRestorable(t *testing.T) {
 // Pinning the first recovery key, repointing SSO and adding or removing an offsite target
 // are recorded before they are made; with the ledger unwritable none of them happens.
 func TestSecurityWritesFailClosedOnAudit(t *testing.T) {
+	t.Parallel()
 	f := newBackupFixture(t)
 	admin := cookieFor(t, f.db, auth.RoleAdmin)
 	if rr := call(t, f.srv, admin, http.MethodPost, "/api/replication/targets",

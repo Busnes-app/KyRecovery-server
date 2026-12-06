@@ -12,6 +12,7 @@ import (
 )
 
 func TestDatabaseOperations(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	database, err := db.Open(":memory:")
 	if err != nil {
@@ -63,6 +64,7 @@ func TestDatabaseOperations(t *testing.T) {
 // InsertCapsule must classify a primary-key collision as ErrCapsuleExists so callers
 // can distinguish "already stored" from any other insert failure.
 func TestInsertCapsuleReportsDuplicateID(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	database, err := db.Open(":memory:")
 	if err != nil {
@@ -88,6 +90,7 @@ func TestInsertCapsuleReportsDuplicateID(t *testing.T) {
 // depends on: the sqlite driver fails a query against an already-canceled context, and
 // context.WithoutCancel is what lets the rollback still run.
 func TestDeleteCapsuleSurvivesACanceledContext(t *testing.T) {
+	t.Parallel()
 	database, err := db.Open(":memory:")
 	if err != nil {
 		t.Fatalf("db.Open failed: %v", err)
@@ -119,6 +122,7 @@ func TestDeleteCapsuleSurvivesACanceledContext(t *testing.T) {
 
 // Concurrent claims of one pairing code must mint exactly one token.
 func TestClaimPairingCodeIsSingleUseUnderRace(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	database, err := db.Open(":memory:")
 	if err != nil {
@@ -169,6 +173,7 @@ func TestClaimPairingCodeIsSingleUseUnderRace(t *testing.T) {
 }
 
 func TestInsertSessionHonoursSSOLogoutFence(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	database, err := db.Open(":memory:")
 	if err != nil {
@@ -222,6 +227,7 @@ func TestInsertSessionHonoursSSOLogoutFence(t *testing.T) {
 // retired. Retirement refuses while a row names the key; the insert must refuse once the
 // key is retired, or the store acknowledges a capsule whose cards may be destroyed.
 func TestCapsuleInsertRefusesARetiredKey(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	database, err := db.Open(":memory:")
 	if err != nil {
@@ -252,6 +258,7 @@ func TestCapsuleInsertRefusesARetiredKey(t *testing.T) {
 }
 
 func TestClaimKeepsGeneratedService(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		generated, claim, want string
 		mismatch               bool

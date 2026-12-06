@@ -21,6 +21,7 @@ import (
 )
 
 func TestServerEndpoints(t *testing.T) {
+	t.Parallel()
 	database, err := db.Open(":memory:")
 	if err != nil {
 		t.Fatalf("db.Open failed: %v", err)
@@ -328,6 +329,7 @@ func seedCapsule(t *testing.T, database *db.DB, dataDir, service, payloadHash st
 
 // Unauthenticated claim attempts are capped per source address.
 func TestPairingClaimIsRateLimited(t *testing.T) {
+	t.Parallel()
 	database, err := db.Open(":memory:")
 	if err != nil {
 		t.Fatalf("db.Open failed: %v", err)
@@ -373,6 +375,7 @@ func TestPairingClaimIsRateLimited(t *testing.T) {
 // Legitimate pairings must not consume the abuse budget, or a NAT'd host that pairs
 // several services would lock itself out.
 func TestSuccessfulClaimsDoNotConsumeRateBudget(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	database, err := db.Open(":memory:")
 	if err != nil {
@@ -408,6 +411,7 @@ func TestSuccessfulClaimsDoNotConsumeRateBudget(t *testing.T) {
 // Distinct guesses never hit the per-code count and an IPv6 client has a whole /64, so
 // failed claims from every address share one budget per window.
 func TestPairingClaimGuessesShareAGlobalBudget(t *testing.T) {
+	t.Parallel()
 	database, err := db.Open(":memory:")
 	if err != nil {
 		t.Fatal(err)

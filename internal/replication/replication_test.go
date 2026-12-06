@@ -15,6 +15,7 @@ import (
 )
 
 func TestLocalReplication(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	database, err := db.Open(":memory:")
 	if err != nil {
@@ -88,6 +89,7 @@ func TestLocalReplication(t *testing.T) {
 // A replica may be the last good copy: a capsule marked corrupt, or whose bytes no longer
 // match the recorded digest, is never written over it, and the refusal is a failed sync.
 func TestReplicationNeverSendsBadBytes(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	database, err := db.Open(":memory:")
 	if err != nil {

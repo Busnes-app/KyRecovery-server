@@ -26,6 +26,7 @@ import (
 // spelled. The policy matched a "/download" suffix while the handler trimmed the
 // path, so one trailing slash used to authorize as viewer and dispatch as download.
 func TestCapsuleActionGateSurvivesPathSpelling(t *testing.T) {
+	t.Parallel()
 	database, err := db.Open(":memory:")
 	if err != nil {
 		t.Fatal(err)
@@ -81,6 +82,7 @@ func TestCapsuleActionGateSurvivesPathSpelling(t *testing.T) {
 // requiredRole is only meaningful if a non-canonical path never reaches a handler
 // under a weaker role than its canonical spelling would demand.
 func TestNonCanonicalAPIPathsAreRejected(t *testing.T) {
+	t.Parallel()
 	srv, database := newTestServer(t)
 	viewer := sessionCookie(t, database, auth.RoleViewer)
 
@@ -104,6 +106,7 @@ func TestNonCanonicalAPIPathsAreRejected(t *testing.T) {
 // An unauthenticated caller must not choose what the audit ledger records as the
 // actor of an event, and the dashboard must not render any of it as markup.
 func TestFailedLoginCannotChooseTheAuditActor(t *testing.T) {
+	t.Parallel()
 	srv, database := newTestServer(t)
 
 	payload := `<img src=x onerror="alert(1)">`
@@ -141,6 +144,7 @@ func TestFailedLoginCannotChooseTheAuditActor(t *testing.T) {
 // The ledger is the last place to catch an actor string that should never have
 // been caller-supplied, so it bounds what it will store.
 func TestAuditActorIsBounded(t *testing.T) {
+	t.Parallel()
 	database, err := db.Open(":memory:")
 	if err != nil {
 		t.Fatal(err)
@@ -163,6 +167,7 @@ func TestAuditActorIsBounded(t *testing.T) {
 // Product tokens and pairing codes are credentials only an admin may mint. They
 // must not come back from a viewer-readable listing.
 func TestPairingListLeaksNoCredentials(t *testing.T) {
+	t.Parallel()
 	srv, database := newTestServer(t)
 	admin := sessionCookie(t, database, auth.RoleAdmin)
 
@@ -217,6 +222,7 @@ func TestPairingListLeaksNoCredentials(t *testing.T) {
 // The session cookie is HttpOnly so that script cannot carry the session away.
 // No response body may hand the same value over.
 func TestSessionTokenNeverAppearsInAResponseBody(t *testing.T) {
+	t.Parallel()
 	srv, database := newTestServer(t)
 	c := sessionCookie(t, database, auth.RoleAdmin)
 
@@ -252,6 +258,7 @@ func TestSessionTokenNeverAppearsInAResponseBody(t *testing.T) {
 
 // The absolute location of a capsule on the server is not capsule metadata.
 func TestCapsuleListDoesNotLeakServerPaths(t *testing.T) {
+	t.Parallel()
 	database, err := db.Open(":memory:")
 	if err != nil {
 		t.Fatal(err)
@@ -286,6 +293,7 @@ func TestCapsuleListDoesNotLeakServerPaths(t *testing.T) {
 // Escaping in the dashboard is only load-bearing if it is applied everywhere, so
 // this reads the asset that actually ships and fails on a new unescaped sink.
 func TestEmbeddedDashboardEscapesEveryInnerHTMLSink(t *testing.T) {
+	t.Parallel()
 	source, err := os.ReadFile("static/js/app.js")
 	if err != nil {
 		t.Fatalf("reading the embedded dashboard: %v", err)
@@ -385,6 +393,7 @@ func interpolations(s string) []string {
 
 // Every response carries a policy that stops injected markup reaching off-origin.
 func TestContentSecurityPolicyIsServed(t *testing.T) {
+	t.Parallel()
 	srv, _ := newTestServer(t)
 	for _, path := range []string{"/", "/api/auth/me", "/static/js/app.js"} {
 		w := httptest.NewRecorder()
@@ -398,6 +407,7 @@ func TestContentSecurityPolicyIsServed(t *testing.T) {
 
 // A six-digit code must not be left guessable for an arbitrary window.
 func TestPairingTTLIsCapped(t *testing.T) {
+	t.Parallel()
 	srv, database := newTestServer(t)
 	admin := sessionCookie(t, database, auth.RoleAdmin)
 
@@ -412,6 +422,7 @@ func TestPairingTTLIsCapped(t *testing.T) {
 
 // Changing a password ends the sessions that the old password opened.
 func TestPasswordChangeRevokesOtherSessions(t *testing.T) {
+	t.Parallel()
 	database, err := db.Open(":memory:")
 	if err != nil {
 		t.Fatal(err)

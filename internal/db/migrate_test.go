@@ -15,6 +15,7 @@ import (
 // A replication_targets table from before host_key existed must gain the
 // column on open, and a target must round-trip through it.
 func TestOpenAddsHostKeyToOldReplicationTargets(t *testing.T) {
+	t.Parallel()
 	path := filepath.Join(t.TempDir(), "old.db")
 	raw, err := sql.Open("sqlite", path)
 	if err != nil {
@@ -59,6 +60,7 @@ func TestOpenAddsHostKeyToOldReplicationTargets(t *testing.T) {
 // it must carry that key over as the current one, once, and leave the old row for an older
 // binary to find.
 func TestOpenCarriesTheSingletonRecoveryKeyOver(t *testing.T) {
+	t.Parallel()
 	path := filepath.Join(t.TempDir(), "old.db")
 	raw, err := sql.Open("sqlite", path)
 	if err != nil {

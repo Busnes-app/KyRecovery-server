@@ -193,6 +193,7 @@ func newSSOServer(t *testing.T, issuer string) *server.Server {
 }
 
 func TestBackchannelLogoutEndsTheSSOLogin(t *testing.T) {
+	t.Parallel()
 	f := newFakeKyIdentity(t)
 	database, err := db.Open(":memory:")
 	if err != nil {
@@ -315,6 +316,7 @@ func TestBackchannelLogoutEndsTheSSOLogin(t *testing.T) {
 // TestBackchannelLogoutFetchesNothingPerRequest: the route is anonymous and not rate
 // limited, so neither forged tokens nor a failing issuer may cost an outbound fetch each.
 func TestBackchannelLogoutFetchesNothingPerRequest(t *testing.T) {
+	t.Parallel()
 	f := newFakeKyIdentity(t)
 	var failedDiscoveries atomic.Int32
 	failing := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -361,6 +363,7 @@ func TestBackchannelLogoutFetchesNothingPerRequest(t *testing.T) {
 // runs the shared discovery. Its caller hanging up must not block logins and logouts for
 // the failure-retry interval while the issuer is healthy.
 func TestCancelledDiscoveryIsNotCachedAsIssuerFailure(t *testing.T) {
+	t.Parallel()
 	f := newFakeKyIdentity(t)
 	started, release := make(chan struct{}), make(chan struct{})
 	var once sync.Once

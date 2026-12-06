@@ -156,6 +156,7 @@ func sftpTarget(addr, hostKey, dir string) db.ReplicationTargetRecord {
 }
 
 func TestSFTPReplication(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	addr, fp := startSFTPServer(t)
 	database, mgr, capID := newCapsuleFixture(t)
@@ -191,6 +192,7 @@ func TestSFTPReplication(t *testing.T) {
 }
 
 func TestSFTPRefusesMismatchedHostKey(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	addr, _ := startSFTPServer(t)
 	database, mgr, capID := newCapsuleFixture(t)
@@ -209,6 +211,7 @@ func TestSFTPRefusesMismatchedHostKey(t *testing.T) {
 }
 
 func TestSFTPUnpinnedTargetReportsFingerprint(t *testing.T) {
+	t.Parallel()
 	addr, fp := startSFTPServer(t)
 	_, mgr, _ := newCapsuleFixture(t)
 
@@ -223,6 +226,7 @@ func TestSFTPUnpinnedTargetReportsFingerprint(t *testing.T) {
 }
 
 func TestSFTPNeverSendsPrivateKeyAsPassword(t *testing.T) {
+	t.Parallel()
 	addr, fp := startSFTPServer(t)
 	_, priv, _ := ed25519.GenerateKey(rand.Reader)
 	block, err := ssh.MarshalPrivateKey(priv, "")
@@ -267,6 +271,7 @@ func stalledListener(t *testing.T) string {
 }
 
 func TestSFTPStalledServerReturnsWithinBudget(t *testing.T) {
+	t.Parallel()
 	client := replication.NewSFTPClient(stalledListener(t), sftpUser, sftpPass, "/x", "SHA256:x")
 	client.Timeout = 2 * time.Second
 	start := time.Now()
@@ -280,6 +285,7 @@ func TestSFTPStalledServerReturnsWithinBudget(t *testing.T) {
 }
 
 func TestRelativeSFTPUsesSameAccountDirectory(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	addr, fp := startSFTPServer(t, root)
 	database, mgr, id := newCapsuleFixture(t)
@@ -302,6 +308,7 @@ func TestRelativeSFTPUsesSameAccountDirectory(t *testing.T) {
 }
 
 func TestInterruptedAbsoluteSFTPPreservesReplica(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	addr, fp := startSFTPServer(t)
 	client := replication.NewSFTPClient(addr, sftpUser, sftpPass, root, fp)
@@ -326,6 +333,7 @@ type failingSFTPReader struct{}
 func (failingSFTPReader) Read([]byte) (int, error) { return 0, errors.New("interrupted fixture") }
 
 func TestSFTPStagingReaped(t *testing.T) {
+	t.Parallel()
 	for _, testConnection := range []bool{false, true} {
 		t.Run(fmt.Sprint(testConnection), func(t *testing.T) {
 			root := t.TempDir()
@@ -399,6 +407,7 @@ func (r *cancelingSFTPReader) Read(p []byte) (int, error) {
 }
 
 func TestSFTPStagingUnlistableDirectory(t *testing.T) {
+	t.Parallel()
 	if os.Geteuid() == 0 {
 		t.Skip("root bypasses directory permissions")
 	}
@@ -425,6 +434,7 @@ func TestSFTPStagingUnlistableDirectory(t *testing.T) {
 // can, while retaining create/rename permissions. Protocol injection avoids
 // requiring root/chown or immutable-file capabilities on the test machine.
 func TestSFTPStagingUnremovableEntry(t *testing.T) {
+	t.Parallel()
 	handlers := sftp.InMemHandler()
 	denied := &denyStagingRemove{FileCmder: handlers.FileCmd}
 	handlers.FileCmd = denied

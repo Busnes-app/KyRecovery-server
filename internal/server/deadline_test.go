@@ -32,6 +32,7 @@ func (t *trickle) Read(p []byte) (int, error) {
 // bounding how long a body may take. MaxBytesReader caps the bytes and nothing else:
 // without this a byte-a-second client holds a goroutine on a 1 MiB route indefinitely.
 func TestASlowBodyOnASmallRouteIsCutOff(t *testing.T) {
+	t.Parallel()
 	database, err := db.Open(":memory:")
 	if err != nil {
 		t.Fatal(err)
@@ -72,6 +73,7 @@ func TestASlowBodyOnASmallRouteIsCutOff(t *testing.T) {
 // expires — which would kill a verify re-hashing a large container on slow storage, or an
 // SSO callback waiting on an identity provider, in the middle of honest work.
 func TestOnlyRequestsWithABodyAreClocked(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name          string
 		contentLength int64

@@ -14,6 +14,7 @@ import (
 // The dashboard's secret field is a password input, which strips line breaks. A pasted
 // private key must still be used as a key, and a broken one never sent as a password.
 func TestFlattenedPrivateKeyIsStillAKey(t *testing.T) {
+	t.Parallel()
 	_, priv, _ := ed25519.GenerateKey(rand.Reader)
 	block, err := ssh.MarshalPrivateKey(priv, "")
 	if err != nil {

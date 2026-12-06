@@ -50,6 +50,7 @@ func rawColumns(t *testing.T, path string) (sessions, tokens, codes []string) {
 // The columns must hold neither the session ID, nor the API token, nor the pairing code,
 // and what they do hold must not work as any of them.
 func TestStolenDatabaseYieldsNoUsableCredentials(t *testing.T) {
+	t.Parallel()
 	path := filepath.Join(t.TempDir(), "kyrecovery.db")
 	d, err := db.Open(path)
 	if err != nil {
@@ -152,6 +153,7 @@ func TestStolenDatabaseYieldsNoUsableCredentials(t *testing.T) {
 // A store written before hashing holds every credential as issued. Opening it must hash
 // them in place, once, and leave every live session, paired product and pending code working.
 func TestOpenHashesCredentialsStoredAsIssued(t *testing.T) {
+	t.Parallel()
 	path := filepath.Join(t.TempDir(), "kyrecovery.db")
 	d, err := db.Open(path) // current schema, then rewound to a pre-hashing store below
 	if err != nil {
@@ -236,6 +238,7 @@ func TestOpenHashesCredentialsStoredAsIssued(t *testing.T) {
 // and a password change ends the user's other sessions in the same transaction: a login
 // in flight across the change keeps no session, whichever side writes first.
 func TestPasswordChangeFencesLoginsInFlight(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	d, err := db.Open(":memory:")
 	if err != nil {
