@@ -42,6 +42,7 @@ func sealSignedFor(t *testing.T, pub recoverykey.PublicKey, signer *hybridsig.Pr
 }
 
 func TestDepositVerifiesHybridSignedManifestWhenProductPinsSigner(t *testing.T) {
+	t.Parallel()
 	srv, cookie, database := newAdminServer(t)
 	rk, err := recoverykey.Generate()
 	if err != nil {

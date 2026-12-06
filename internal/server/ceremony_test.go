@@ -15,6 +15,7 @@ import (
 // share strings it prints reconstruct the key whose public half it posts. It is the only
 // place outside a product where the recovery private key is combined, and it is a test.
 func TestCeremonySharesReconstructTheKey(t *testing.T) {
+	t.Parallel()
 	priv, err := recoverykey.Generate()
 	if err != nil {
 		t.Fatal(err)
@@ -43,6 +44,7 @@ func TestCeremonySharesReconstructTheKey(t *testing.T) {
 // The ceremony page holds the private key while it runs, so only an admin may load it,
 // and only it gets the CSP that lets a WASM module compile.
 func TestCeremonyPageIsAdminOnly(t *testing.T) {
+	t.Parallel()
 	srv, admin, database := newAdminServer(t)
 
 	for _, tc := range []struct {
@@ -82,7 +84,8 @@ func TestCeremonyPageIsAdminOnly(t *testing.T) {
 
 // A browser refuses to instantiate a module served as anything but application/wasm.
 func TestCeremonyWasmContentType(t *testing.T) {
-	srv, _, _ := newAdminServer(t)
+	t.Parallel()
+	srv, _ := newTestServer(t)
 	w := httptest.NewRecorder()
 	srv.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/static/wasm/ceremony.wasm", nil))
 	if w.Code != http.StatusOK {
@@ -97,7 +100,8 @@ func TestCeremonyWasmContentType(t *testing.T) {
 // wrapped rather than clipped at the page edge. Neither can be asserted headlessly, so
 // this pins the two rules that make them true.
 func TestCeremonyPrintStylesAreServed(t *testing.T) {
-	srv, _, _ := newAdminServer(t)
+	t.Parallel()
+	srv, _ := newTestServer(t)
 	w := httptest.NewRecorder()
 	srv.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/static/css/ceremony.css", nil))
 	if w.Code != http.StatusOK {

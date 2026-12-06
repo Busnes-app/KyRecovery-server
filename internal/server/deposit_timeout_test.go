@@ -33,6 +33,7 @@ func (c shortDepositConn) SetReadDeadline(deadline time.Time) error {
 }
 
 func TestTimedOutIncompleteDepositClosesHTTP1Connection(t *testing.T) {
+	t.Parallel()
 	srv, cookie, _ := newAdminServer(t)
 	key, err := recoverykey.Generate()
 	if err != nil {

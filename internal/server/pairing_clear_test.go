@@ -15,6 +15,7 @@ import (
 )
 
 func TestClearRevokedPairingPreservesBackups(t *testing.T) {
+	t.Parallel()
 	srv, database := newTestServer(t)
 	admin := sessionCookie(t, database, auth.RoleAdmin)
 	for _, status := range []string{"revoked", "paired", "pending"} {
@@ -92,6 +93,7 @@ func TestClearRevokedPairingPreservesBackups(t *testing.T) {
 }
 
 func TestClearPairingRefusesPoisonedLedger(t *testing.T) {
+	t.Parallel()
 	_, database := newTestServer(t)
 	admin := sessionCookie(t, database, auth.RoleAdmin)
 	if err := database.InsertPairedApp(t.Context(), db.PairedAppRecord{ID: "revoked", Status: "revoked", APIToken: "revoked-token", CreatedAt: time.Now(), ExpiresAt: time.Now()}); err != nil {

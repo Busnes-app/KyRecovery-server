@@ -33,6 +33,7 @@ func recoveryInstallerBundle(t *testing.T) applysetup.Common {
 	return applysetup.Common{Schema: applysetup.Schema, Service: "kyrecovery", SetupID: "12345678-1234-1234-1234-123456789abc", SSO: &applysetup.SSO{IssuerURL: "https://identity.example", ClientID: "recovery", ClientSecretFile: client, DirectorySecretFile: directory, RedirectURI: "https://recovery.example/api/auth/callback"}, Admins: []applysetup.Identity{{Issuer: "https://identity.example", Subject: "owner", Username: "owner-admin"}}}
 }
 func TestInstallerAtomicLiveReadOnlyAndDirectory(t *testing.T) {
+	t.Parallel()
 	s, d := newTestServer(t)
 	ctx := context.Background()
 	b := recoveryInstallerBundle(t)
@@ -136,6 +137,7 @@ func TestInstallerAtomicLiveReadOnlyAndDirectory(t *testing.T) {
 	}
 }
 func TestInstallerCollisionRollsBackWithAudit(t *testing.T) {
+	t.Parallel()
 	s, d := newTestServer(t)
 	ctx := context.Background()
 	b := recoveryInstallerBundle(t)
@@ -166,6 +168,7 @@ func TestInstallerCollisionRollsBackWithAudit(t *testing.T) {
 }
 
 func TestInstallerNetworkTrust(t *testing.T) {
+	t.Parallel()
 	d, e := db.Open(":memory:")
 	if e != nil {
 		t.Fatal(e)
@@ -202,6 +205,7 @@ func TestInstallerNetworkTrust(t *testing.T) {
 // A built-in SSO session from before managed setup carries no issuer binding, so the
 // managed grant checks would skip it. Activation must end it; local login still works.
 func TestInstallerActivationEndsPriorSessions(t *testing.T) {
+	t.Parallel()
 	s, d := newTestServer(t)
 	ctx := context.Background()
 	mgr := auth.NewManager(auth.OIDCConfig{}, d)

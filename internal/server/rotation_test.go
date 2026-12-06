@@ -83,6 +83,7 @@ func auditActions(t *testing.T, database *db.DB) map[string][]string {
 // the restore plan names that key's cards, and the old key retires only once nothing
 // retained needs it.
 func TestRecoveryKeyRotation(t *testing.T) {
+	t.Parallel()
 	srv, cookie, database := newAdminServer(t)
 	a, _ := recoverykey.Generate() // test-only: the private halves never leave this test
 	b, _ := recoverykey.Generate()
@@ -268,6 +269,7 @@ func anyStrings(v any) []string {
 // Rotation and retirement are recorded before they are made. A ledger that cannot append
 // refuses both, and nothing changes.
 func TestRotationAndRetireFailClosedOnAudit(t *testing.T) {
+	t.Parallel()
 	srv, cookie, database := newAdminServer(t)
 	a, _ := recoverykey.Generate()
 	b, _ := recoverykey.Generate()
@@ -297,6 +299,7 @@ func TestRotationAndRetireFailClosedOnAudit(t *testing.T) {
 // A rotation request from another origin is refused before the handler: the ceremony page
 // posts same-origin, and nothing else should be able to replace the key in an admin's name.
 func TestRotateRefusesCrossOrigin(t *testing.T) {
+	t.Parallel()
 	srv, cookie, database := newAdminServer(t)
 	a, _ := recoverykey.Generate()
 	b, _ := recoverykey.Generate()
@@ -321,6 +324,7 @@ func TestRotateRefusesCrossOrigin(t *testing.T) {
 
 // Only admins rotate or retire; a viewer may list.
 func TestRotationIsAdminOnly(t *testing.T) {
+	t.Parallel()
 	srv, admin, database := newAdminServer(t)
 	a, _ := recoverykey.Generate()
 	b, _ := recoverykey.Generate()

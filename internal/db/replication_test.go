@@ -10,6 +10,7 @@ import (
 // A target's status is its last transfer only. The count of capsules with no successful
 // copy is what says whether one capsule's failure was hidden by another's success.
 func TestUnreplicatedCountsCapsulesWithoutACopy(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	database, err := db.Open(":memory:")
 	if err != nil {
@@ -52,6 +53,7 @@ func TestUnreplicatedCountsCapsulesWithoutACopy(t *testing.T) {
 
 // Copies made to a target's old destination are not on its new one.
 func TestRepointedTargetForgetsItsCopies(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	database, err := db.Open(":memory:")
 	if err != nil {
@@ -88,6 +90,7 @@ func TestRepointedTargetForgetsItsCopies(t *testing.T) {
 // A transfer that started before the target was re-pointed finishes afterwards: its bytes
 // went to the old destination, so it is stored as failed and the capsule stays missing.
 func TestTransferFinishingAfterARepointIsNotACopy(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	database, err := db.Open(":memory:")
 	if err != nil {

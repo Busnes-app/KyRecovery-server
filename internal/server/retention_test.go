@@ -16,6 +16,7 @@ import (
 )
 
 func TestRetentionPreviewAndPurge(t *testing.T) {
+	t.Parallel()
 	srv, cookie, database := newAdminServer(t)
 	request := func(method, path, body string, authenticated bool) *httptest.ResponseRecorder {
 		req := httptest.NewRequest(method, path, strings.NewReader(body))
@@ -87,6 +88,7 @@ func TestRetentionPreviewAndPurge(t *testing.T) {
 }
 
 func TestRetentionPermissionsAndFailedUnlink(t *testing.T) {
+	t.Parallel()
 	srv, database := newTestServer(t)
 	for _, role := range []string{"viewer", "operator"} {
 		cookie := sessionCookie(t, database, role)
@@ -133,6 +135,7 @@ func TestRetentionPermissionsAndFailedUnlink(t *testing.T) {
 }
 
 func TestTieredPurgeAndPoisonedLedger(t *testing.T) {
+	t.Parallel()
 	srv, cookie, database := newAdminServer(t)
 	now := time.Now().UTC()
 	dir := t.TempDir()
@@ -194,6 +197,7 @@ func TestTieredPurgeAndPoisonedLedger(t *testing.T) {
 // The newest capsule of a week rotted after the last sweep, so its row still says active.
 // Purge re-hashes it before deleting the week's older capsule, and keeps the intact one.
 func TestPurgeReverifiesTheSurvivorItDependsOn(t *testing.T) {
+	t.Parallel()
 	srv, cookie, database := newAdminServer(t)
 	now := time.Now().UTC()
 	dir := t.TempDir()

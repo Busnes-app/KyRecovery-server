@@ -16,6 +16,7 @@ func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) { retu
 // Authorization headers produced by the hand-written SigV4 signer this replaced. Any
 // change here makes every virtual-host S3 destination refuse uploads.
 func TestS3SignatureMatchesPreviousSigner(t *testing.T) {
+	t.Parallel()
 	const scope = "AWS4-HMAC-SHA256 Credential=AKIAIOSFODNN7EXAMPLE/20130524/"
 	const signed = "/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature="
 	for _, c := range []struct {

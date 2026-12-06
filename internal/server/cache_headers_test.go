@@ -9,6 +9,7 @@ import (
 // index.html names the running build's scripts, so browsers revalidate it: a tab opened after an
 // upgrade loads the new build. Static files keep their headers.
 func TestIndexRevalidatesAndStaticFilesKeepCaching(t *testing.T) {
+	t.Parallel()
 	srv, _ := newTestServer(t)
 	for path, want := range map[string]string{"/": "no-cache", "/static/js/app.js": "", "/favicon.svg": "public, max-age=86400"} {
 		w := httptest.NewRecorder()

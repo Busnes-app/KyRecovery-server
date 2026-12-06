@@ -59,6 +59,7 @@ var forbiddenImports = []string{
 // The check is on the resolved import, not the spelling: `import rk ".../recoverykey"`
 // followed by rk.Combine( is the same violation as recoverykey.Combine(.
 func TestNothingInTheServerDecrypts(t *testing.T) {
+	t.Parallel()
 	root, _ := filepath.Abs("../..")
 	ceremony := filepath.Join(root, "cmd", "ceremony-wasm")
 	if _, err := os.Stat(ceremony); err != nil {

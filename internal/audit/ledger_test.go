@@ -9,6 +9,7 @@ import (
 )
 
 func TestAuditLedgerChainingAndVerification(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	database, err := db.Open(":memory:")
 	if err != nil {

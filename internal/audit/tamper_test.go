@@ -38,6 +38,7 @@ func openLedgerDB(t *testing.T) (*db.DB, *sql.DB) {
 // attacker holding only the database edits an event. Recomputing the chain over
 // it needs the key, which is not in the file.
 func TestRewrittenEventIsDetected(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	database, raw := openLedgerDB(t)
 	ledger := audit.NewLedger(database)
@@ -65,6 +66,7 @@ func TestRewrittenEventIsDetected(t *testing.T) {
 // relinks every record and the anchor. Without the ledger key, that chain is
 // self-consistent and still fails verification.
 func TestChainRecomputedUnderAnotherKeyIsDetected(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	database, raw := openLedgerDB(t)
 	ledger := audit.NewLedger(database)
@@ -118,6 +120,7 @@ func TestChainRecomputedUnderAnotherKeyIsDetected(t *testing.T) {
 // Q5 B preserves new evidence after an interior edit. Its warning survives ledger
 // construction/restart and appends, and only a successful full verify clears it.
 func TestFailedVerificationPersistsWithoutBlockingAppends(t *testing.T) {
+	t.Parallel()
 	database, raw := openLedgerDB(t)
 	ledger := audit.NewLedger(database)
 	for _, action := range []string{"first", "second", "third"} {

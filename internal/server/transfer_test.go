@@ -13,6 +13,7 @@ import (
 )
 
 func TestTransferDeadlineRenewsOnlyOnProgressAndNeverPastMaximum(t *testing.T) {
+	t.Parallel()
 	var set time.Time
 	d := newTransferDeadline(func(v time.Time) error { set = v; return nil }, capsuleTransferIdle, capsuleTransferMax)
 	if capsuleTransferIdle != 5*time.Minute || capsuleTransferMax != 24*time.Hour {
@@ -59,9 +60,11 @@ func (w pipeResponse) WriteHeader(int)     {}
 // Real blocked I/O proves both read and write deadlines fire. Progress continues
 // beyond one idle window; a stalled peer and a peer that never stops are both bounded.
 func TestTransferReadAndWriteSlidingDeadlines(t *testing.T) {
+	t.Parallel()
 	for _, direction := range []string{"read", "write"} {
 		for _, stall := range []bool{true, false} {
 			t.Run(direction+map[bool]string{true: "/stall", false: "/maximum"}[stall], func(t *testing.T) {
+				t.Parallel()
 				conn, peer := net.Pipe()
 				defer conn.Close()
 				defer peer.Close()
@@ -119,6 +122,7 @@ func TestTransferReadAndWriteSlidingDeadlines(t *testing.T) {
 }
 
 func TestTransferWriterChunksAndKeepsContent(t *testing.T) {
+	t.Parallel()
 	body := bytes.Repeat([]byte("capsule"), 20000)
 	recorder := httptest.NewRecorder()
 	calls := 0

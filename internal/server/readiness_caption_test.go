@@ -16,6 +16,7 @@ import (
 // quorum comes only from the recovery-key record, so readiness must not start
 // carrying threshold or total_shares, which a caption could mistake for one.
 func TestReadinessReportsCustodianCountNotQuorum(t *testing.T) {
+	t.Parallel()
 	srv, database := newTestServer(t)
 	req := httptest.NewRequest(http.MethodGet, "/api/readiness", nil)
 	req.AddCookie(sessionCookie(t, database, auth.RoleViewer))
@@ -43,6 +44,7 @@ func TestReadinessReportsCustodianCountNotQuorum(t *testing.T) {
 
 // The About dialog embeds the licence verbatim; it must not drift from LICENSE.txt.
 func TestAboutDialogCarriesTheLicence(t *testing.T) {
+	t.Parallel()
 	licence, err := os.ReadFile("../../LICENSE.txt")
 	if err != nil {
 		t.Fatal(err)

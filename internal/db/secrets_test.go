@@ -18,6 +18,7 @@ import (
 // TestReplicationSecretIsNotStoredInPlaintext proves that stealing the database
 // file does not hand over the offsite storage credentials.
 func TestReplicationSecretIsNotStoredInPlaintext(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	dir := t.TempDir()
 	path := filepath.Join(dir, "kyrecovery.db")
@@ -75,6 +76,7 @@ func TestReplicationSecretIsNotStoredInPlaintext(t *testing.T) {
 // TestKeyFileIsCreatedOutsideTheDatabase pins where the key lives and how it is
 // permissioned, since that is the whole basis of the at-rest protection.
 func TestKeyFileIsCreatedOutsideTheDatabase(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	database, err := db.Open(filepath.Join(dir, "kyrecovery.db"))
 	if err != nil {

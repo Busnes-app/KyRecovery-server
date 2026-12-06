@@ -156,6 +156,7 @@ func TestSMBRejectsBadPassword(t *testing.T) {
 }
 
 func TestSMBStalledServerReturnsWithinBudget(t *testing.T) {
+	t.Parallel()
 	client, err := offsite.Parse(offsite.Config{URL: "smb://" + stalledListener(t) + "/vault/dir", AccessKey: "ky", Secret: "pw", Timeout: 2 * time.Second})
 	if err != nil {
 		t.Fatal(err)
@@ -173,6 +174,7 @@ func TestSMBStalledServerReturnsWithinBudget(t *testing.T) {
 // Operators paste what their file manager shows. Every form must land on the
 // same host, share and directory.
 func TestNewSMBClientAcceptsUNCAndURLForms(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		endpoint, share, dir string
 	}{
@@ -201,6 +203,7 @@ func TestNewSMBClientAcceptsUNCAndURLForms(t *testing.T) {
 // A pasted smb://user:password@host URL must be refused, not stored: Endpoint
 // is cleartext and copied into the audit ledger.
 func TestParseSMBEndpointRejectsUserinfo(t *testing.T) {
+	t.Parallel()
 	for _, ep := range []string{
 		"smb://ky:hunter2@nas.lan/Public",
 		"//ky@nas.lan/Public",

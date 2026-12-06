@@ -12,6 +12,7 @@ import (
 // A share password pasted inside the SMB URL must never reach the cleartext
 // endpoint column or the audit ledger.
 func TestSMBTargetWithUserinfoIsRejectedAndNotRecorded(t *testing.T) {
+	t.Parallel()
 	srv, database := newTestServer(t)
 	admin := sessionCookie(t, database, auth.RoleAdmin)
 
@@ -45,6 +46,7 @@ func TestSMBTargetWithUserinfoIsRejectedAndNotRecorded(t *testing.T) {
 // A pasted //host/share/dir must land in the stored share and directory
 // when those fields were left blank, not be replaced by the defaults.
 func TestSMBTargetPathFillsShareAndDirectory(t *testing.T) {
+	t.Parallel()
 	srv, database := newTestServer(t)
 	admin := sessionCookie(t, database, auth.RoleAdmin)
 

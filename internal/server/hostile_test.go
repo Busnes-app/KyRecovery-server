@@ -57,6 +57,7 @@ func sessionCookie(t *testing.T, database *db.DB, role string) *http.Cookie {
 // handler chain: a viewer cannot start a replication sync, an operator cannot
 // rotate the trust configuration, and an anonymous caller cannot do either.
 func TestRoleEnforcementOverHTTP(t *testing.T) {
+	t.Parallel()
 	srv, database := newTestServer(t)
 
 	viewer := sessionCookie(t, database, auth.RoleViewer)
@@ -117,6 +118,7 @@ func TestRoleEnforcementOverHTTP(t *testing.T) {
 // TestSSOTestEndpointIsNotAnOpenSSRFPrimitive proves an unauthenticated caller
 // cannot make the server reach an arbitrary URL: the target is never contacted.
 func TestSSOTestEndpointIsNotAnOpenSSRFPrimitive(t *testing.T) {
+	t.Parallel()
 	srv, database := newTestServer(t)
 
 	var reached bool
@@ -159,6 +161,7 @@ func TestSSOTestEndpointIsNotAnOpenSSRFPrimitive(t *testing.T) {
 }
 
 func TestLocalLoginIsThrottled(t *testing.T) {
+	t.Parallel()
 	srv, database := newTestServer(t)
 	authMgr := auth.NewManager(auth.OIDCConfig{}, database)
 	adminPass, _, err := authMgr.EnsureAdminUser(t.Context(), "CorrectHorseBatteryStaple1!")
@@ -214,6 +217,7 @@ func TestLocalLoginIsThrottled(t *testing.T) {
 
 // A failed sign-in's claimed name is bounded before it reaches the append-only ledger.
 func TestFailedLoginRecordsABoundedName(t *testing.T) {
+	t.Parallel()
 	srv, database := newTestServer(t)
 	body, _ := json.Marshal(map[string]string{"username": strings.Repeat("x", 100000), "password": "p"})
 	req := httptest.NewRequest(http.MethodPost, "/api/auth/login/local", bytes.NewReader(body))
@@ -238,6 +242,7 @@ func TestFailedLoginRecordsABoundedName(t *testing.T) {
 }
 
 func TestLoginDoesNotEchoSessionToken(t *testing.T) {
+	t.Parallel()
 	srv, database := newTestServer(t)
 	authMgr := auth.NewManager(auth.OIDCConfig{}, database)
 	adminPass, _, err := authMgr.EnsureAdminUser(t.Context(), "CorrectHorseBatteryStaple1!")
@@ -268,6 +273,7 @@ func TestLoginDoesNotEchoSessionToken(t *testing.T) {
 // TestSessionCookieIsSecureOverTLS proves a session established over HTTPS is
 // marked Secure and can therefore never be replayed over plaintext HTTP.
 func TestSessionCookieIsSecureOverTLS(t *testing.T) {
+	t.Parallel()
 	srv, database := newTestServer(t)
 	authMgr := auth.NewManager(auth.OIDCConfig{}, database)
 	adminPass, _, err := authMgr.EnsureAdminUser(t.Context(), "CorrectHorseBatteryStaple1!")
@@ -289,6 +295,7 @@ func TestSessionCookieIsSecureOverTLS(t *testing.T) {
 // GetSession accepts a session as a bearer token, so logout must end that session too,
 // not only a cookie's.
 func TestBearerLogoutEndsTheSession(t *testing.T) {
+	t.Parallel()
 	srv, database := newTestServer(t)
 	id := sessionCookie(t, database, auth.RoleViewer).Value
 	call := func(path string) int {

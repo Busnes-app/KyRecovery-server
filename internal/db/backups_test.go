@@ -47,6 +47,7 @@ func scanned(path string, keys int, snaps ...time.Time) resticscan.Repo {
 }
 
 func TestKeyBaselineAcrossScans(t *testing.T) {
+	t.Parallel()
 	ctx, d := context.Background(), openMem(t)
 	t0 := time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC)
 	apply := func(i, keys int) backupstatus.Repo {
@@ -82,6 +83,7 @@ func TestKeyBaselineAcrossScans(t *testing.T) {
 }
 
 func TestBaselineWaitsForFirstGoodRead(t *testing.T) {
+	t.Parallel()
 	ctx, d := context.Background(), openMem(t)
 	now := time.Now().UTC()
 	if err := d.ApplyResticScan(ctx, now, []resticscan.Repo{{Path: "u/r", Err: "permission denied"}}); err != nil {
@@ -96,6 +98,7 @@ func TestBaselineWaitsForFirstGoodRead(t *testing.T) {
 }
 
 func TestScanErrorKeepsMeasurementsAndMissingNeedsSuccess(t *testing.T) {
+	t.Parallel()
 	ctx, d := context.Background(), openMem(t)
 	t0 := time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC)
 	if err := d.ApplyResticScan(ctx, t0, []resticscan.Repo{scanned("u/a", 1, t0), scanned("u/b", 1)}); err != nil {
@@ -146,6 +149,7 @@ func TestScanErrorKeepsMeasurementsAndMissingNeedsSuccess(t *testing.T) {
 // Auto-link follows the rest-server user (first segment), the identity KyQuickStart issued to
 // one app. A repository name another app chose must not claim a service.
 func TestAutoLinkOnlyToPairedServiceOnFirstSight(t *testing.T) {
+	t.Parallel()
 	ctx, d := context.Background(), openMem(t)
 	now := time.Now().UTC()
 	app := db.PairedAppRecord{ID: "p1", ServiceName: "kynotes", AppName: "n", APIToken: "t", PairingCode: "1", Status: "paired", ExpiresAt: now, CreatedAt: now}
@@ -173,6 +177,7 @@ func TestAutoLinkOnlyToPairedServiceOnFirstSight(t *testing.T) {
 }
 
 func TestSnapshotsSamplesAndRecent(t *testing.T) {
+	t.Parallel()
 	ctx, d := context.Background(), openMem(t)
 	t0 := time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC)
 	var snaps []time.Time
@@ -202,6 +207,7 @@ func TestSnapshotsSamplesAndRecent(t *testing.T) {
 }
 
 func TestCapsuleVerifiedAt(t *testing.T) {
+	t.Parallel()
 	ctx, d := context.Background(), openMem(t)
 	if err := d.InsertCapsule(ctx, db.CapsuleRecord{ID: "c1", ServiceName: "s", Status: "corrupt"}); err != nil {
 		t.Fatal(err)
@@ -221,6 +227,7 @@ func TestCapsuleVerifiedAt(t *testing.T) {
 
 // A capsules table from before verified_at must gain it on open and keep its rows.
 func TestOpenAddsVerifiedAtToOldCapsules(t *testing.T) {
+	t.Parallel()
 	path := filepath.Join(t.TempDir(), "old.db")
 	raw, err := sql.Open("sqlite", path)
 	if err != nil {

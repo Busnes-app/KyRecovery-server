@@ -17,6 +17,7 @@ import (
 // Attempts held open together are charged one by one: no more than the budget pass,
 // however many arrive at once.
 func TestTakeChargesConcurrentAttemptsAtomically(t *testing.T) {
+	t.Parallel()
 	l := newRateLimiter(time.Minute)
 	now := time.Now()
 	var passed atomic.Int32
@@ -41,6 +42,7 @@ func TestTakeChargesConcurrentAttemptsAtomically(t *testing.T) {
 }
 
 func TestLimitAddrGroupsIPv6By64(t *testing.T) {
+	t.Parallel()
 	if limitAddr("2001:db8:1:2::1") != limitAddr("2001:db8:1:2:ffff::9") {
 		t.Fatal("two addresses in one /64 are separate sources")
 	}
@@ -55,6 +57,7 @@ func TestLimitAddrGroupsIPv6By64(t *testing.T) {
 // A failed claim is counted against its code, but under a hash: an unauthenticated
 // caller must not be able to park a megabyte-long guess in the limiter per attempt.
 func TestClaimLimiterKeysAreBounded(t *testing.T) {
+	t.Parallel()
 	database, err := db.Open(":memory:")
 	if err != nil {
 		t.Fatal(err)

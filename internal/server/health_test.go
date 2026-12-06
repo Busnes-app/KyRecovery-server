@@ -36,6 +36,7 @@ func getHealth(t *testing.T, srv http.Handler) (*httptest.ResponseRecorder, heal
 }
 
 func TestHealthzPublicBeforeCeremonyAndCached(t *testing.T) {
+	t.Parallel()
 	srv, database := newTestServer(t)
 	w, got := getHealth(t, srv)
 	if w.Code != http.StatusOK || got.Schema != "ky.health/1" || got.Service != "kyrecovery" || got.Status != "ok" || got.Time == "" {
@@ -57,6 +58,7 @@ func TestHealthzPublicBeforeCeremonyAndCached(t *testing.T) {
 }
 
 func TestHealthzClosedDatabaseIsDownWithoutDetails(t *testing.T) {
+	t.Parallel()
 	database, err := db.Open(":memory:")
 	if err != nil {
 		t.Fatal(err)
@@ -80,6 +82,7 @@ func TestHealthzClosedDatabaseIsDownWithoutDetails(t *testing.T) {
 }
 
 func TestReadinessStillRequiresSession(t *testing.T) {
+	t.Parallel()
 	srv, _ := newTestServer(t)
 	w := httptest.NewRecorder()
 	srv.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/api/readiness", nil))
