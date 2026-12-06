@@ -185,6 +185,21 @@ func TestExchangeCodeVerifiesIDToken(t *testing.T) {
 	}
 }
 
+// TestExchangeCodeRejectsMissingIDTokenWithoutUserinfo proves a failed token
+// validation is never papered over by a second, unverified profile source.
+func TestExchangeCodeRejectsMissingIDTokenWithoutUserinfo(t *testing.T) {
+	iss := newFakeIssuer(t)
+	iss.tokens["no-id-token"] = "" // token endpoint returns an empty id_token
+
+	mgr := auth.NewManager(auth.OIDCConfig{
+		Enabled: true, IssuerURL: iss.URL, ClientID: "kyrecovery",
+	}, nil)
+
+	if _, err := mgr.ExchangeCode(context.Background(), "no-id-token", "verifier", "nonce"); err == nil {
+		t.Fatal("expected failure when the issuer returns no id_token and no working userinfo endpoint")
+	}
+}
+
 func TestTestSSOConnectionRequiresDiscovery(t *testing.T) {
 	mgr := auth.NewManager(auth.OIDCConfig{}, nil)
 	ctx := context.Background()

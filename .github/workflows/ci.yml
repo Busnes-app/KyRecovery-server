@@ -132,11 +132,11 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
-      - run: go test -race -count=1 -run '^TestSMB' ./internal/replication
+      - run: go test -race -count=1 ./internal/replication
       - name: test SMB refusal under strong-crypto profile
         env:
           GODEBUG: fips140=on
-        run: go test -count=1 -run '^TestSMB' ./internal/replication
+        run: go test -count=1 ./internal/replication
 
   # No Samba here: the smb tests run in go-smb and skip without KYRECOVERY_SMB_TEST.
   go-fuzz-wasm:
