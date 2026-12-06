@@ -43,9 +43,9 @@ local replication directories. Existing browser caches are reused. The `browser`
 CI job gates main publication and release images; its failure artifacts contain
 only disposable test data. This is not a completed product restore drill.
 
-The [supported strong-key profile](docs/STRONG-CRYPTO.md) requires the full race
-suite with `GODEBUG=fips140=on` as well as ordinary mode. Keep configured
-SMB refusal and ordinary Samba compatibility coverage distinct; both preserve
+The [supported strong-key profile](docs/STRONG-CRYPTO.md) requires the full
+`GODEBUG=fips140=on` test suite alongside the ordinary `-race` suite. Keep configured
+SMB refusal and ordinary Samba compatibility coverage distinct (`go-smb` in CI); both preserve
 stored destinations and capsules. Existing WASM, fuzz, Docker and restic checks
 remain required.
 

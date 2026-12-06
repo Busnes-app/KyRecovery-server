@@ -196,9 +196,9 @@ records for deliberate migration or an informed compatibility configuration.
 
 ## Verification and rollout
 
-Run ordinary and configured full race suites, build/vet, the existing fuzz
+Run the full ordinary `-race` suite and the full `GODEBUG=fips140=on` suite, build/vet, the existing fuzz
 counts, ceremony/WASM reproduction and vectors, UI-asset checks and Docker
-checks. Real Samba fixtures verify ordinary compatibility; configured tests
+checks. Real Samba fixtures verify ordinary compatibility (`go-smb` in CI); configured tests
 verify refusal without rewriting records or local capsules. SSH fixtures check
 both paths, pins, strong acceptance, weak-key/algorithm refusal and SHA-2 user
 authentication. OIDC fixtures verify signed-token floors, retained JWKS caching,
