@@ -9,7 +9,7 @@ require (
 	github.com/Busnes-app/ky-primitives/offsite v0.3.0
 	github.com/aws/aws-sdk-go-v2 v1.49.0
 	github.com/cloudsoda/go-smb2 v0.0.0-20261105190815-95be04a983b8
-	github.com/coreos/go-oidc/v3 v3.21.0
+	github.com/coreos/go-oidc/v3 v3.22.0
 	github.com/go-jose/go-jose/v4 v4.1.9
 	github.com/pkg/sftp v1.13.13
 	golang.org/x/crypto v0.60.0
