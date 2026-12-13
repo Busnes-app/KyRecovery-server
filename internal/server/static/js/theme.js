@@ -6,14 +6,14 @@
 // to "system".
 (() => {
 'use strict';
-const { SYSTEM_THEME, THEME_PAIRS, THEME_PALETTES, findPair, findTheme } = window.kyThemes;
+const { SYSTEM_THEME, pairsForBrand, THEME_PALETTES, findPair, findTheme } = window.kyThemes;
 
 const key = 'kyrecovery-theme';
 const legacy = { light: 'busnes-light', dark: 'busnes-dark' };
 const saved = { 'busnes-light': 'light', 'busnes-dark': 'dark' };
 const media = window.matchMedia('(prefers-color-scheme: dark)');
 // KyCalendar's reference: per pair, Match system / Light / Dark. Busnes's Match system is "system".
-const choices = THEME_PAIRS.map(pair => ({
+const choices = pairsForBrand().map(pair => ({
   pair,
   modes: [
     { label: 'Match system', value: pair.id === 'busnes-pair' ? SYSTEM_THEME.id : pair.id },
