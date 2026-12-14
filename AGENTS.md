@@ -28,6 +28,10 @@ Non-trivial logic must include one runnable check (unit test or minimal self-che
 
 - Run a DOX pass for every meaningful change.
 - Update nearest owning AGENTS.md when behavior, responsibilities, or verification changes.
+## Verification
+
+- See [`docs/agents/verification.md`](docs/agents/verification.md) for the repository checks and release gates.
+
 ## Child DOX Index
 
 - `docs/agents/capabilities.md` — service responsibilities and key workflows; read before changing server behavior.
