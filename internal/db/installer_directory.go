@@ -25,6 +25,13 @@ var ErrDirectoryRefused = errors.New("directory event refused")
 
 func refuseDirectory(why string) error { return fmt.Errorf("%w: %s", ErrDirectoryRefused, why) }
 
+// ErrDirectoryState is this server's own record for the event, its configuration, an identity's
+// binding or the last event applied, missing or unreadable. The event is not at fault: once the
+// record is repaired it applies as sent.
+var ErrDirectoryState = errors.New("retained directory state unreadable")
+
+func directoryState(why string) error { return fmt.Errorf("%w: %s", ErrDirectoryState, why) }
+
 func (d *DB) InspectInstallerDirectory(ctx context.Context, event InstallerDirectory) (bool, error) {
 	revision, err := strconv.ParseUint(event.Version, 10, 64)
 	if err != nil || revision == 0 || strconv.FormatUint(revision, 10) != event.Version {
@@ -35,15 +42,18 @@ func (d *DB) InspectInstallerDirectory(ctx context.Context, event InstallerDirec
 		return false, err
 	}
 	if !managed || b.SSO == nil || b.SSO.IssuerURL != event.Issuer {
-		return false, refuseDirectory("directory issuer not configured")
+		return false, directoryState("configuration")
 	}
 	id := InstallerIdentityID(event.Issuer, event.Subject)
 	g, assigned, err := d.InstallerGrant(ctx, id)
 	if err != nil {
 		return false, err
 	}
-	if !assigned || g.SetupID != b.SetupID {
+	if !assigned {
 		return false, refuseDirectory("directory subject not assigned")
+	}
+	if g.SetupID != b.SetupID {
+		return false, directoryState("identity binding")
 	}
 	switch event.Event {
 	case "user.created", "user.updated", "user.deleted", "user.deactivated":
@@ -58,8 +68,8 @@ func (d *DB) InspectInstallerDirectory(ctx context.Context, event InstallerDirec
 		return true, nil
 	}
 	var prior directoryRevision
-	if json.Unmarshal([]byte(raw), &prior) != nil {
-		return false, refuseDirectory("invalid retained directory revision")
+	if json.Unmarshal([]byte(raw), &prior) != nil || prior.Revision == 0 || prior.Digest == "" {
+		return false, directoryState("last event")
 	}
 	if prior.Revision > revision || prior.Revision == revision && prior.Digest != event.Digest {
 		return false, refuseDirectory("stale or conflicting directory revision")
