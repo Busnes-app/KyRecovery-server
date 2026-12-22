@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"strconv"
 	"time"
 )
@@ -18,24 +19,36 @@ type directoryRevision struct {
 	Digest   string
 }
 
+// ErrDirectoryRefused is an event InspectInstallerDirectory can never apply as sent. Any other error
+// is a temporary failure: the same event may apply when it is sent again.
+var ErrDirectoryRefused = errors.New("directory event refused")
+
+func refuseDirectory(why string) error { return fmt.Errorf("%w: %s", ErrDirectoryRefused, why) }
+
 func (d *DB) InspectInstallerDirectory(ctx context.Context, event InstallerDirectory) (bool, error) {
 	revision, err := strconv.ParseUint(event.Version, 10, 64)
 	if err != nil || revision == 0 || strconv.FormatUint(revision, 10) != event.Version {
-		return false, errors.New("invalid directory revision")
+		return false, refuseDirectory("invalid directory revision")
 	}
 	b, managed, err := d.InstallerConfiguration(ctx)
-	if err != nil || !managed || b.SSO == nil || b.SSO.IssuerURL != event.Issuer {
-		return false, errors.New("directory issuer not configured")
+	if err != nil {
+		return false, err
+	}
+	if !managed || b.SSO == nil || b.SSO.IssuerURL != event.Issuer {
+		return false, refuseDirectory("directory issuer not configured")
 	}
 	id := InstallerIdentityID(event.Issuer, event.Subject)
 	g, assigned, err := d.InstallerGrant(ctx, id)
-	if err != nil || !assigned || g.SetupID != b.SetupID {
-		return false, errors.New("directory subject not assigned")
+	if err != nil {
+		return false, err
+	}
+	if !assigned || g.SetupID != b.SetupID {
+		return false, refuseDirectory("directory subject not assigned")
 	}
 	switch event.Event {
 	case "user.created", "user.updated", "user.deleted", "user.deactivated":
 	default:
-		return false, errors.New("unsupported directory event")
+		return false, refuseDirectory("unsupported directory event")
 	}
 	raw, err := d.GetSetting(ctx, "installer.directory."+id)
 	if err != nil {
@@ -46,10 +59,10 @@ func (d *DB) InspectInstallerDirectory(ctx context.Context, event InstallerDirec
 	}
 	var prior directoryRevision
 	if json.Unmarshal([]byte(raw), &prior) != nil {
-		return false, errors.New("invalid retained directory revision")
+		return false, refuseDirectory("invalid retained directory revision")
 	}
 	if prior.Revision > revision || prior.Revision == revision && prior.Digest != event.Digest {
-		return false, errors.New("stale or conflicting directory revision")
+		return false, refuseDirectory("stale or conflicting directory revision")
 	}
 	return prior.Revision != revision, nil
 }

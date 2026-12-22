@@ -4,10 +4,12 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"github.com/Busnes-app/ky-primitives/applysetup"
 	"github.com/Busnes-app/ky-primitives/syncauth"
 	"github.com/Busnes-app/kyrecovery-server/internal/db"
 	"io"
+	"log"
 	"net/http"
 	"strings"
 )
@@ -24,7 +26,22 @@ func (s *Server) installerDirectory() http.Handler {
 		secret, err := applysetup.Secret(b.SSO.DirectorySecretFile)
 		return []byte(secret), err
 	}
-	return syncauth.Middleware(key, syncauth.Options{}, 64<<10, nil)(http.HandlerFunc(s.handleInstallerDirectory))
+	verified := syncauth.Middleware(key, syncauth.Options{}, 64<<10, nil)(http.HandlerFunc(s.handleInstallerDirectory))
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// The middleware answers a key it cannot read like a wrong signature.
+		if _, err := key(r); err != nil && !errors.Is(err, io.ErrUnexpectedEOF) {
+			directoryUnavailable(w, err)
+			return
+		}
+		verified.ServeHTTP(w, r)
+	})
+}
+
+// directoryUnavailable answers a temporary failure: the same delivery may apply later.
+func directoryUnavailable(w http.ResponseWriter, err error) {
+	log.Printf("installer directory event not applied: %v", err)
+	w.Header().Set("Retry-After", "5")
+	writeError(w, http.StatusServiceUnavailable, "Directory unavailable")
 }
 
 func (s *Server) handleInstallerDirectory(w http.ResponseWriter, r *http.Request) {
@@ -71,12 +88,16 @@ func (s *Server) handleInstallerDirectory(w http.ResponseWriter, r *http.Request
 	}
 	changed, err := s.db.InspectInstallerDirectory(r.Context(), event)
 	if err != nil {
+		if !errors.Is(err, db.ErrDirectoryRefused) {
+			directoryUnavailable(w, err)
+			return
+		}
 		writeError(w, 422, "Directory subject or revision refused")
 		return
 	}
 	if changed {
 		if err = s.ledger.ApplyInstallerDirectory(r.Context(), event); err != nil {
-			writeError(w, 503, "Directory audit mutation failed")
+			directoryUnavailable(w, err)
 			return
 		}
 	}
