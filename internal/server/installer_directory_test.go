@@ -185,6 +185,22 @@ func TestInstallerDirectoryAnswersTemporaryFailuresWith503(t *testing.T) {
 				}
 			}
 			again("no setup", func() { exec(`UPDATE system_settings SET key='kept' WHERE key='installer.config'`) }, func() { exec(`UPDATE system_settings SET key='installer.config' WHERE key='kept'`) })
+			// The record that assigns the person is gone while they still have access. Someone never
+			// assigned is refused all the same.
+			assigned := quote("installer.identity." + strings.TrimPrefix(last, "installer.directory."))
+			exec(`UPDATE system_settings SET value=REPLACE(value,'"Active":false','"Active":true') WHERE key=` + assigned)
+			if !allowed() {
+				t.Fatal("the fixture did not restore access")
+			}
+			again("no record of the person", func() {
+				exec(`UPDATE system_settings SET key='kept' WHERE key=` + assigned)
+				if w := deliver(credential, "stranger", "6"); w.Code != http.StatusUnprocessableEntity {
+					t.Errorf("an unassigned person: %d %s, want 422", w.Code, w.Body)
+				}
+			}, func() { exec(`UPDATE system_settings SET key=` + assigned + ` WHERE key='kept'`) })
+			if allowed() {
+				t.Error("access is back after the record came back and the removal was sent again")
+			}
 			write := func(v string) func() {
 				return func() {
 					if err := os.WriteFile(b.SSO.DirectorySecretFile, []byte(v), 0o600); err != nil {

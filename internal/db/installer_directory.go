@@ -50,6 +50,13 @@ func (d *DB) InspectInstallerDirectory(ctx context.Context, event InstallerDirec
 		return false, err
 	}
 	if !assigned {
+		// Setup writes one grant for each administrator it lists: a listed one's is lost, not the
+		// event wrong.
+		for _, admin := range b.Admins {
+			if admin.Issuer == event.Issuer && admin.Subject == event.Subject {
+				return false, directoryState("identity binding")
+			}
+		}
 		return false, refuseDirectory("directory subject not assigned")
 	}
 	if g.SetupID != b.SetupID {
