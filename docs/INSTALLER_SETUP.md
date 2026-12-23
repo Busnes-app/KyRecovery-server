@@ -33,7 +33,11 @@ SCIM body and signed event type. Positive canonical `meta.version` (`W/"2"`) and
 an assigned subject are required. Created/updated events require explicit active
 state and `kyrecovery.admin` for administrator activation. Revisions/digests,
 grants, session revocation and keyed audit commit together. Exact retries are
-no-ops; stale or conflicting states are refused. Offboarding retains stored
+no-ops; stale or conflicting states are refused (422). A temporary failure answers 503
+with `Retry-After`; the same event may be sent again.
+So does a missing or unreadable setup, directory record or credential on this server, and the event
+applies once that is repaired. The log then names the cause: `setup missing`, `setup unreadable`,
+`credential unavailable`, `retained state unreadable` or `store failed`. Offboarding retains stored
 capsules and all existing product pairings.
 
 `KYRECOVERY_TRUSTED_PROXIES` accepts comma-separated peer IPs or narrow CIDRs,

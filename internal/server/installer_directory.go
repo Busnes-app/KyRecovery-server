@@ -4,27 +4,45 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"github.com/Busnes-app/ky-primitives/applysetup"
 	"github.com/Busnes-app/ky-primitives/syncauth"
 	"github.com/Busnes-app/kyrecovery-server/internal/db"
 	"io"
+	"log"
 	"net/http"
 	"strings"
 )
 
 func (s *Server) installerDirectory() http.Handler {
-	key := func(r *http.Request) ([]byte, error) {
-		b, _, err := s.db.InstallerConfiguration(r.Context())
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, managed, err := s.db.InstallerConfiguration(r.Context())
 		if err != nil {
-			return nil, err
+			directoryUnavailable(w, "setup unreadable")
+			return
 		}
-		if b.SSO == nil {
-			return nil, io.ErrUnexpectedEOF
+		if !managed || b.SSO == nil {
+			directoryUnavailable(w, "setup missing")
+			return
 		}
+		// Read here, once: the middleware answers a key it cannot use like a wrong signature.
 		secret, err := applysetup.Secret(b.SSO.DirectorySecretFile)
-		return []byte(secret), err
-	}
-	return syncauth.Middleware(key, syncauth.Options{}, 64<<10, nil)(http.HandlerFunc(s.handleInstallerDirectory))
+		if err != nil || len(secret) < syncauth.MinKeyBytes {
+			directoryUnavailable(w, "credential unavailable")
+			return
+		}
+		key := func(*http.Request) ([]byte, error) { return []byte(secret), nil }
+		syncauth.Middleware(key, syncauth.Options{}, 64<<10, nil)(http.HandlerFunc(s.handleInstallerDirectory)).ServeHTTP(w, r)
+	})
+}
+
+// directoryUnavailable answers a directory delivery this server cannot take now, for a reason of
+// its own: 503, so KyIdentity sends the same one again. why is logged: fixed text, since the cause
+// may name the person.
+func directoryUnavailable(w http.ResponseWriter, why string) {
+	log.Printf("installer directory delivery not applied: %s", why)
+	w.Header().Set("Retry-After", "5")
+	writeError(w, http.StatusServiceUnavailable, "Directory unavailable")
 }
 
 func (s *Server) handleInstallerDirectory(w http.ResponseWriter, r *http.Request) {
@@ -62,7 +80,7 @@ func (s *Server) handleInstallerDirectory(w http.ResponseWriter, r *http.Request
 	defer s.installerMu.Unlock()
 	b, managed, err := s.db.InstallerConfiguration(r.Context())
 	if err != nil || !managed || b.SSO == nil {
-		writeError(w, 503, "Directory unavailable")
+		directoryUnavailable(w, "setup unreadable")
 		return
 	}
 	event := db.InstallerDirectory{Issuer: b.SSO.IssuerURL, Subject: user.ID, Event: signed.Type, Version: version, Digest: hex.EncodeToString(sum[:]), Active: user.Active != nil && *user.Active}
@@ -71,12 +89,19 @@ func (s *Server) handleInstallerDirectory(w http.ResponseWriter, r *http.Request
 	}
 	changed, err := s.db.InspectInstallerDirectory(r.Context(), event)
 	if err != nil {
-		writeError(w, 422, "Directory subject or revision refused")
+		switch {
+		case errors.Is(err, db.ErrDirectoryRefused):
+			writeError(w, 422, "Directory subject or revision refused")
+		case errors.Is(err, db.ErrDirectoryState):
+			directoryUnavailable(w, "retained state unreadable")
+		default:
+			directoryUnavailable(w, "store failed")
+		}
 		return
 	}
 	if changed {
 		if err = s.ledger.ApplyInstallerDirectory(r.Context(), event); err != nil {
-			writeError(w, 503, "Directory audit mutation failed")
+			directoryUnavailable(w, "store failed")
 			return
 		}
 	}

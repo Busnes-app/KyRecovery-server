@@ -55,7 +55,7 @@ func (d *DB) InstallerGrant(ctx context.Context, id string) (InstallerGrant, boo
 	}
 	var g InstallerGrant
 	if json.Unmarshal([]byte(raw), &g) != nil || g.SetupID == "" || g.Issuer == "" || g.Subject == "" || id != InstallerIdentityID(g.Issuer, g.Subject) {
-		return g, true, errors.New("invalid installer identity grant")
+		return g, true, directoryState("identity binding")
 	}
 	return g, true, nil
 }
